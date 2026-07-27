@@ -33,6 +33,7 @@ struct HttpClient {
 class Http2Server {
 public:
     using DataCallback = std::function<void(int client_id, const uint8_t*, size_t)>;
+    using DisconnectCallback = std::function<void(int client_id)>;
 
     Http2Server();
     ~Http2Server();
@@ -40,7 +41,7 @@ public:
     Http2Server(const Http2Server&) = delete;
     Http2Server& operator=(const Http2Server&) = delete;
 
-    bool start(uint16_t port, DataCallback on_data);
+    bool start(uint16_t port, DataCallback on_data, DisconnectCallback on_disconnect = nullptr);
     void stop();
     bool isRunning() const;
 
@@ -52,6 +53,7 @@ private:
     int                      m_listen_fd;
     bool                     m_running;
     DataCallback             m_on_data;
+    DisconnectCallback       m_on_disconnect;
     struct ssl_ctx_st*       m_ctx;
     std::list<HttpClient>    m_clients;
     int                      m_next_client_id;

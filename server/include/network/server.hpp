@@ -74,6 +74,7 @@ private:
     void processPacketBuffer(ClientContext& client);
     void processHttp2Packet(Http2ClientContext& client);
     void onHttp2Data(int client_id, const uint8_t* data, size_t len);
+    void H2ClientDisconnected(int client_id);
     int  sendToHttp2Client(int http2_id, uint16_t opcode, const std::string& payload);
     void enqueueH2Command(int http2_id, uint16_t opcode, const std::string& payload);
     void flushPendingH2Commands(int http2_id);

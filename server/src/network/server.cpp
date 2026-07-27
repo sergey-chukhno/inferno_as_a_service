@@ -45,7 +45,8 @@ bool Server::start() {
         auto cb = [this](int client_id, const uint8_t* data, size_t len) {
             onHttp2Data(client_id, data, len);
         };
-        if (!m_http2.start(m_http2_port, cb)) {
+        auto dc = [this](int client_id) { H2ClientDisconnected(client_id); };
+        if (!m_http2.start(m_http2_port, cb, dc)) {
             std::cerr << "[Server] Failed to start HTTP/2 server on port " << m_http2_port << "\n";
         } else {
             emit statusMessage(QString("HTTP/2 Server listening on port %1").arg(m_http2_port));
@@ -305,6 +306,8 @@ void Server::onHttp2Data(int client_id, const uint8_t* data, size_t len) {
         return;
     }
 
+    std::fprintf(stderr, "[Server] onHttp2Data client=%d len=%zu greeting_sent=%d buf=%zu\n",
+                 client_id, len, ctx->greeting_sent, ctx->buffer.size());
     ctx->buffer.insert(ctx->buffer.end(), data, data + len);
     processHttp2Packet(*ctx);
 }
@@ -313,8 +316,16 @@ void Server::processHttp2Packet(Http2ClientContext& client) {
     while (true) {
         std::optional<Packet> packet_opt;
         if (client.malleable) {
+            std::fprintf(stderr, "[Server] processHttp2Packet: trying malleable deserialize, buf=%zu counter=%llu\n",
+                         client.buffer.size(), static_cast<unsigned long long>(client.recv_counter));
             packet_opt = Packet::deserialize(client.buffer, client.session_key, client.recv_counter);
-            if (packet_opt.has_value()) ++client.recv_counter;
+            if (packet_opt.has_value()) {
+                ++client.recv_counter;
+                std::fprintf(stderr, "[Server] processHttp2Packet: deserialized opcode=%d\n",
+                             static_cast<int>(packet_opt->getOpcode()));
+            } else {
+                std::fprintf(stderr, "[Server] processHttp2Packet: deserialize failed\n");
+            }
         } else {
             packet_opt = Packet::deserialize(client.buffer, nullptr, 0);
         }
@@ -430,6 +441,15 @@ Server::Http2ClientContext* Server::findHttp2Client(int http2_id) {
     return &m_http2_clients.back();
 }
 
+void Server::H2ClientDisconnected(int client_id) {
+    for (auto it = m_http2_clients.begin(); it != m_http2_clients.end(); ++it) {
+        if (it->http2_id == client_id) {
+            m_http2_clients.erase(it);
+            return;
+        }
+    }
+}
+
 int Server::sendToHttp2Client(int http2_id, uint16_t opcode, const std::string& payload) {
     auto* ctx = findHttp2Client(http2_id);
     if (!ctx) return -1;
@@ -476,6 +496,7 @@ Server::Http2ClientContext* Server::findHttp2Client(int) { return nullptr; }
 int Server::sendToHttp2Client(int, uint16_t, const std::string&) { return -1; }
 void Server::enqueueH2Command(int, uint16_t, const std::string&) {}
 void Server::flushPendingH2Commands(int) {}
+void Server::H2ClientDisconnected(int) {}
 
 #endif
 

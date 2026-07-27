@@ -126,9 +126,10 @@ bool Http2Server::setupTls() {
     return true;
 }
 
-bool Http2Server::start(uint16_t port, DataCallback on_data) {
+bool Http2Server::start(uint16_t port, DataCallback on_data, DisconnectCallback on_disconnect) {
     if (m_running) stop();
     m_on_data = std::move(on_data);
+    m_on_disconnect = std::move(on_disconnect);
     if (!setupTls()) return false;
 
     m_listen_fd = static_cast<int>(::socket(AF_INET, SOCK_STREAM, 0));
@@ -251,9 +252,13 @@ bool Http2Server::trySslRead(HttpClient& client) {
     ERR_clear_error();
     int nread = SSL_read(client.ssl, buf, static_cast<int>(sizeof(buf)));
     if (nread > 0) {
+        std::fprintf(stderr, "[Http2Server] trySslRead client=%d nread=%d recv_buf_before=%zu\n",
+                     client.id, nread, client.recv_buf.size());
         nghttp2_session_mem_recv(client.session, buf, static_cast<size_t>(nread));
         nghttp2_session_send(client.session);
         trySslWrite(client);
+        std::fprintf(stderr, "[Http2Server] trySslRead client=%d recv_buf_after=%zu\n",
+                     client.id, client.recv_buf.size());
         if (!client.recv_buf.empty()) {
             if (m_on_data) {
                 m_on_data(client.id, client.recv_buf.data(), client.recv_buf.size());
@@ -361,12 +366,14 @@ std::list<HttpClient>::iterator Http2Server::findClientIt(HttpClient& client) {
 
 void Http2Server::closeClient(std::list<HttpClient>::iterator it) {
     auto& client = *it;
-    std::printf("[Http2Server] Client %d disconnected\n", client.id);
+    int cid = client.id;
+    std::printf("[Http2Server] Client %d disconnected\n", cid);
     if (client.session) nghttp2_session_del(client.session);
     if (client.callbacks) nghttp2_session_callbacks_del(client.callbacks);
     if (client.ssl) { SSL_shutdown(client.ssl); SSL_free(client.ssl); }
     if (client.fd >= 0) SOCKET_CLOSE(client.fd);
     m_clients.erase(it);
+    if (m_on_disconnect) m_on_disconnect(cid);
 }
 
 } // namespace inferno

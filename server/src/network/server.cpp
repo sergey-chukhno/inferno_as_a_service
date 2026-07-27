@@ -302,6 +302,8 @@ void Server::onHttp2Data(int client_id, const uint8_t* data, size_t len) {
         ctx->recv_counter = 0;
         ctx->greeting_sent = true;
 
+        std::fprintf(stderr, "[Server] Greeting sent to client %d key[0]=0x%02x\n",
+                     client_id, key.data()[0]);
         m_http2.sendResponse(client_id, greeting, sizeof(greeting));
         return;
     }

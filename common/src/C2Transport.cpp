@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <iostream>
 
 namespace inferno {
 
@@ -21,7 +22,11 @@ bool C2Transport::connect(const std::string& host, uint16_t port) {
     if (!m_transport->connect(host, port)) return false;
     m_ip = host;
 
-    performGreetingExchange();
+    if (!performGreetingExchange()) {
+        std::cerr << "[C2Transport] Greeting exchange failed" << std::endl;
+        m_transport->disconnect();
+        return false;
+    }
     return true;
 }
 
@@ -39,10 +44,12 @@ bool C2Transport::isConnected() const {
 }
 
 bool C2Transport::performGreetingExchange() {
+    std::cerr << "[C2Transport] performGreetingExchange called, transport type="
+              << static_cast<int>(m_transport ? m_transport->type() : TransportType::TCP)
+              << " connected=" << (m_transport ? m_transport->isConnected() : false) << std::endl;
     if (!m_transport || !m_transport->isConnected()) return false;
 
     if (m_transport->type() == TransportType::HTTP2) {
-        // HTTP/2: send magic POST to request greeting, receive greeting in response
         uint8_t magic = 0x00;
         if (m_transport->send(&magic, 1) != 1) return false;
 
@@ -51,7 +58,15 @@ bool C2Transport::performGreetingExchange() {
         if (n != static_cast<int>(sizeof(greeting))) return false;
 
         auto key = CryptoContext::deriveSessionKey(greeting);
-        if (key.size() != sizeof(m_session_key)) return false;
+        std::cerr << "[C2Transport] HTTP/2 greeting received, key[0]=0x" << std::hex
+                  << (key.size() > 0 ? static_cast<int>(key[0]) : 0)
+                  << " size=" << std::dec << key.size()
+                  << " m_session_key_size=" << sizeof(m_session_key) << std::endl;
+        if (key.size() != sizeof(m_session_key)) {
+            std::cerr << "[C2Transport] KEY SIZE MISMATCH! got=" << key.size()
+                      << " expected=" << sizeof(m_session_key) << std::endl;
+            return false;
+        }
         setSessionKey(key.data(), key.size());
         return true;
     }
@@ -62,6 +77,9 @@ bool C2Transport::performGreetingExchange() {
     if (n != static_cast<int>(sizeof(greeting))) return false;
 
     auto key = CryptoContext::deriveSessionKey(greeting);
+    std::cerr << "[C2Transport] TCP greeting received, key[0]=0x" << std::hex
+              << (key.size() > 0 ? static_cast<int>(key[0]) : 0)
+              << " size=" << std::dec << key.size() << std::endl;
     if (key.size() != sizeof(m_session_key)) return false;
     setSessionKey(key.data(), key.size());
     return true;

@@ -209,8 +209,18 @@ void Agent::handleConnected() {
 }
 
 void Agent::handleListening() {
+    static auto last_poll = std::chrono::steady_clock::now();
     uint8_t raw_buf[4096];
     int n = m_transport.recvRaw(raw_buf, sizeof(raw_buf));
+
+    if (n == 0 && m_transport.transport().type() == TransportType::HTTP2) {
+        auto now = std::chrono::steady_clock::now();
+        if (std::chrono::duration_cast<std::chrono::seconds>(now - last_poll).count() >= 2) {
+            last_poll = now;
+            m_transport.sendPacket(static_cast<uint16_t>(Opcode::PONG), "");
+        }
+        return;
+    }
 
     if (n <= 0) {
         std::cerr << "[Agent] Connection lost.\n";

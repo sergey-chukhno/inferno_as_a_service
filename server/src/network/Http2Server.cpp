@@ -77,7 +77,7 @@ int Http2Server::onDataChunkRecv(nghttp2_session* /*session*/,
                                   const uint8_t* data, size_t len,
                                   void* user_data) {
     auto* self = static_cast<HttpClient*>(user_data);
-    if (!self) return 0;
+    if (!self || !data || len == 0) return 0;
     self->recv_buf.insert(self->recv_buf.end(), data, data + len);
     return 0;
 }
@@ -342,11 +342,7 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
         }
 
         int rv = nghttp2_submit_response(client.session, stream_id, headers, 1, provider_ptr);
-        if (rv != 0) {
-            std::fprintf(stderr, "[Http2Server] sendResponse: submit_response failed for stream %d: %s\n",
-                         stream_id, nghttp2_strerror(rv));
-            return -1;
-        }
+        if (rv != 0) return -1;
 
         rv = nghttp2_session_send(client.session);
         if (rv != 0) return -1;

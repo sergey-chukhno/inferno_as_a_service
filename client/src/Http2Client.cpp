@@ -45,7 +45,6 @@ Http2Client::Http2Client()
     , m_callbacks(nullptr)
     , m_stream_id(-1)
     , m_connected(false)
-    , m_stream_open(false)
 {
 }
 
@@ -142,7 +141,6 @@ bool Http2Client::connect(const std::string& host, uint16_t port) {
     if (!sendSettings()) { disconnect(); return false; }
 
     m_connected = true;
-    m_stream_open = false;
     m_stream_id = -1;
     return true;
 }
@@ -155,19 +153,10 @@ void Http2Client::disconnect() {
     m_post_data.clear();
     m_stream_id = -1;
     m_connected = false;
-    m_stream_open = false;
 }
 
 bool Http2Client::isConnected() const {
     return m_connected && m_transport->isConnected();
-}
-
-bool Http2Client::sendPreface() {
-    static const char PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
-    size_t len = std::strlen(PREFACE);
-    int written = m_transport->send(
-        reinterpret_cast<const uint8_t*>(PREFACE), len);
-    return written == static_cast<int>(len);
 }
 
 bool Http2Client::sendSettings() {
@@ -201,25 +190,6 @@ bool Http2Client::sendPost(const uint8_t* data, size_t len) {
     return true;
 }
 
-bool Http2Client::sendData(const uint8_t* data, size_t len) {
-    m_recv_buf.clear();
-
-    m_post_data.assign(data, data + len);
-    nghttp2_data_provider data_provider{};
-    data_provider.source.ptr = &m_post_data;
-    data_provider.read_callback = onDataProviderRead;
-
-    m_stream_id = nghttp2_submit_request(m_session, nullptr,
-                                         REQUEST_HEADERS, NUM_REQUEST_HEADERS,
-                                         &data_provider, nullptr);
-    if (m_stream_id < 0) return false;
-
-    int rv = nghttp2_session_send(m_session);
-    if (rv != 0) return false;
-
-    return true;
-}
-
 int Http2Client::feedData(const uint8_t* data, size_t len) {
     return nghttp2_session_mem_recv(m_session, data, len);
 }
@@ -232,7 +202,7 @@ int Http2Client::send(const uint8_t* buf, size_t len) {
 int Http2Client::recv(uint8_t* buf, size_t len) {
     if (!m_connected) return -1;
 
-    for (int attempts = 0; attempts < 500; ++attempts) {
+    for (int attempts = 0; attempts < 200; ++attempts) {
         if (!m_recv_buf.empty()) {
             size_t to_copy = std::min(len, m_recv_buf.size());
             std::memcpy(buf, m_recv_buf.data(), to_copy);

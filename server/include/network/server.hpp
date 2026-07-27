@@ -7,6 +7,8 @@
 #include <QString>
 #include <QVector>
 #include <vector>
+#include <deque>
+#include <mutex>
 #include <cstdint>
 #include <ctime>
 
@@ -28,6 +30,7 @@ public:
         bool                 malleable = false;
         bool                 greeting_sent = false;
         std::vector<uint8_t> buffer;
+        std::deque<std::pair<uint16_t, std::string>> pending_commands;
     };
 
     explicit Server(uint16_t port = 0, uint16_t http2_port = 0, QObject* parent = nullptr);
@@ -72,6 +75,8 @@ private:
     void processHttp2Packet(Http2ClientContext& client);
     void onHttp2Data(int client_id, const uint8_t* data, size_t len);
     int  sendToHttp2Client(int http2_id, uint16_t opcode, const std::string& payload);
+    void enqueueH2Command(int http2_id, uint16_t opcode, const std::string& payload);
+    void flushPendingH2Commands(int http2_id);
     Http2ClientContext* findHttp2Client(int http2_id);
 
 private:
@@ -85,6 +90,7 @@ private:
 #ifdef INFERNO_HAVE_NGHTTP2
     Http2Server                      m_http2;
     std::vector<Http2ClientContext>  m_http2_clients;
+    std::mutex                       m_h2_mutex;
 #endif
 
     static std::string buildCmdExecPacket(const std::string& command);

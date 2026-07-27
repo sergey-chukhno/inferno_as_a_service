@@ -330,16 +330,25 @@ void MainWindow::onAgentDisconnected(const QString& ip) {
     Inferno_Database::instance().setAgentOnlineStatus(uuid, false);
 
     for (int i = 0; i < m_agentList->count(); ++i) {
-        if (m_agentList->item(i)->data(Qt::UserRole).toString() == ip) {
+        if (m_agentList->item(i)->data(Qt::UserRole).toString() == ip &&
+            m_agentList->item(i)->text().startsWith("🟢")) {
             QString currentText = m_agentList->item(i)->text();
-            if (currentText.startsWith("🟢")) {
-                m_agentList->item(i)->setText("🔴" + currentText.mid(2));
-            }
+            m_agentList->item(i)->setText("🔴" + currentText.mid(2));
             break;
         }
     }
     m_telemetryPanel->appendText(QString("[SYSTEM] Agent %1 has disconnected").arg(ip));
-    m_statusLabel->setText(QString(" Agent %1 offline").arg(ip));
+    bool hasOthers = false;
+    for (int i = 0; i < m_agentList->count(); ++i) {
+        if (m_agentList->item(i)->data(Qt::UserRole).toString() == ip &&
+            m_agentList->item(i)->text().startsWith("🟢")) {
+            hasOthers = true;
+            break;
+        }
+    }
+    if (!hasOthers) {
+        m_statusLabel->setText(QString(" Agent %1 offline").arg(ip));
+    }
 
     // Update MediaPanel agent list
     QStringList ips;

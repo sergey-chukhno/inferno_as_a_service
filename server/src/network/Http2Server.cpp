@@ -56,7 +56,6 @@ int Http2Server::onBeginHeaders(nghttp2_session* /*session*/,
     if (frame->hd.type == NGHTTP2_HEADERS &&
         frame->headers.cat == NGHTTP2_HCAT_REQUEST) {
         self->last_stream_id = frame->hd.stream_id;
-        std::printf("[Http2Server] HEADERS stream=%d\n", frame->hd.stream_id);
     }
     return 0;
 }
@@ -254,7 +253,6 @@ bool Http2Server::trySslRead(HttpClient& client) {
         nghttp2_session_mem_recv(client.session, buf, static_cast<size_t>(nread));
         nghttp2_session_send(client.session);
         trySslWrite(client);
-
         if (!client.recv_buf.empty()) {
             if (m_on_data) {
                 m_on_data(client.id, client.recv_buf.data(), client.recv_buf.size());
@@ -309,16 +307,16 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
         if (client.id != client_id) continue;
         if (!client.session || !client.ssl) return -1;
 
+        int32_t stream_id = client.last_stream_id;
+        if (stream_id <= 0) stream_id = 1;
+
         nghttp2_nv headers[] = {
             {(uint8_t*)":status", (uint8_t*)"200", 7, 3, NGHTTP2_NV_FLAG_NONE},
         };
-        int32_t stream_id = client.last_stream_id;
-        if (stream_id <= 0) stream_id = 1;
-        nghttp2_submit_headers(client.session, NGHTTP2_FLAG_END_HEADERS,
-                               stream_id, nullptr, headers, 1, nullptr);
 
+        nghttp2_data_provider provider{};
+        nghttp2_data_provider* provider_ptr = nullptr;
         if (data && len > 0) {
-            nghttp2_data_provider provider{};
             client.pending_response.assign(data, data + len);
             provider.source.ptr = &client.pending_response;
             provider.read_callback = [](nghttp2_session* /*session*/,
@@ -340,12 +338,17 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
                 }
                 return static_cast<ssize_t>(to_copy);
             };
-
-            nghttp2_submit_data(client.session, NGHTTP2_DATA_FLAG_NONE,
-                                stream_id, &provider);
+            provider_ptr = &provider;
         }
 
-        int rv = nghttp2_session_send(client.session);
+        int rv = nghttp2_submit_response(client.session, stream_id, headers, 1, provider_ptr);
+        if (rv != 0) {
+            std::fprintf(stderr, "[Http2Server] sendResponse: submit_response failed for stream %d: %s\n",
+                         stream_id, nghttp2_strerror(rv));
+            return -1;
+        }
+
+        rv = nghttp2_session_send(client.session);
         if (rv != 0) return -1;
 
         trySslWrite(client);

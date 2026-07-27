@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <thread>
+#include <chrono>
 
 #include <nghttp2/nghttp2.h>
 
@@ -10,7 +12,6 @@
 
 namespace inferno {
 
-// ── Chrome 120+ HTTP/2 SETTINGS (captured from Wireshark) ─────────
 const nghttp2_settings_entry Http2Client::CHROME_SETTINGS[6] = {
     {NGHTTP2_SETTINGS_HEADER_TABLE_SIZE, 65536},
     {NGHTTP2_SETTINGS_ENABLE_PUSH, 1},
@@ -20,21 +21,23 @@ const nghttp2_settings_entry Http2Client::CHROME_SETTINGS[6] = {
     {NGHTTP2_SETTINGS_MAX_HEADER_LIST_SIZE, 262144},
 };
 
-// ── Realistic POST headers (Chrome-like) ───────────────────────────
-static const nghttp2_nv REQUEST_HEADERS[] = {
-    {(uint8_t*)":method", (uint8_t*)":method", 7, 7, NGHTTP2_NV_FLAG_NONE},
-    {(uint8_t*)":path", (uint8_t*)"/api/v2/telemetry", 4, 18, NGHTTP2_NV_FLAG_NONE},
-    {(uint8_t*)":scheme", (uint8_t*)":scheme", 6, 6, NGHTTP2_NV_FLAG_NONE},
-    {(uint8_t*)":authority", (uint8_t*)":authority", 10, 10, NGHTTP2_NV_FLAG_NONE},
-    {(uint8_t*)"user-agent", (uint8_t*)"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", 10, 116, NGHTTP2_NV_FLAG_NO_INDEX},
-    {(uint8_t*)"content-type", (uint8_t*)"application/octet-stream", 12, 24, NGHTTP2_NV_FLAG_NONE},
-    {(uint8_t*)"accept", (uint8_t*)"*/*", 6, 3, NGHTTP2_NV_FLAG_NONE},
+struct HeaderBuilder {
+    nghttp2_nv h;
+    HeaderBuilder(const char* name, const char* value, uint8_t flags)
+        : h{(uint8_t*)name, (uint8_t*)value, std::strlen(name), std::strlen(value), flags} {}
 };
-static const size_t NUM_REQUEST_HEADERS = 7;
 
-// ═══════════════════════════════════════════════════════════════════
-// Constructor / Destructor
-// ═══════════════════════════════════════════════════════════════════
+static const HeaderBuilder REQUEST_HEADERS_DATA[] = {
+    {":method", "POST", NGHTTP2_NV_FLAG_NONE},
+    {":path", "/api/v2/telemetry", NGHTTP2_NV_FLAG_NONE},
+    {":scheme", "https", NGHTTP2_NV_FLAG_NONE},
+    {":authority", "127.0.0.1", NGHTTP2_NV_FLAG_NONE},
+    {"user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", NGHTTP2_NV_FLAG_NO_INDEX},
+    {"content-type", "application/octet-stream", NGHTTP2_NV_FLAG_NONE},
+    {"accept", "*/*", NGHTTP2_NV_FLAG_NONE},
+};
+static constexpr size_t NUM_REQUEST_HEADERS = 7;
+static const nghttp2_nv* REQUEST_HEADERS = &REQUEST_HEADERS_DATA[0].h;
 
 Http2Client::Http2Client()
     : m_transport(std::make_unique<TlsTransport>())
@@ -42,6 +45,7 @@ Http2Client::Http2Client()
     , m_callbacks(nullptr)
     , m_stream_id(-1)
     , m_connected(false)
+    , m_stream_open(false)
 {
 }
 
@@ -51,10 +55,6 @@ Http2Client::~Http2Client() {
 
 Http2Client::Http2Client(Http2Client&&) noexcept = default;
 Http2Client& Http2Client::operator=(Http2Client&&) noexcept = default;
-
-// ═══════════════════════════════════════════════════════════════════
-// Static nghttp2 callbacks
-// ═══════════════════════════════════════════════════════════════════
 
 int Http2Client::onFrameRecv(nghttp2_session* /*session*/,
                               const nghttp2_frame* frame,
@@ -82,7 +82,6 @@ ssize_t Http2Client::onSendCallback(nghttp2_session* /*session*/,
                                      int /*flags*/, void* user_data) {
     auto* self = static_cast<Http2Client*>(user_data);
     if (!self) return -1;
-    // Write raw HTTP/2 bytes to the TLS transport
     int written = self->m_transport->send(data, len);
     if (written < 0) return -1;
     return written;
@@ -108,17 +107,9 @@ ssize_t Http2Client::onDataProviderRead(nghttp2_session* /*session*/,
     return static_cast<ssize_t>(to_copy);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// ITransport accessor
-// ═══════════════════════════════════════════════════════════════════
-
 ITransport& Http2Client::transport() {
     return *static_cast<ITransport*>(m_transport.get());
 }
-
-// ═══════════════════════════════════════════════════════════════════
-// Connection management
-// ═══════════════════════════════════════════════════════════════════
 
 bool Http2Client::connect(const std::string& host, uint16_t port) {
     if (m_connected) disconnect();
@@ -130,7 +121,7 @@ bool Http2Client::connect(const std::string& host, uint16_t port) {
     }
 
     if (!m_transport->isAlpnH2()) {
-        std::fprintf(stderr, "[Http2Client] ALPN negotiation failed — server didn't select h2\n");
+        std::fprintf(stderr, "[Http2Client] ALPN negotiation failed\n");
         m_transport->disconnect();
         return false;
     }
@@ -148,10 +139,11 @@ bool Http2Client::connect(const std::string& host, uint16_t port) {
         return false;
     }
 
-    if (!sendPreface()) { disconnect(); return false; }
     if (!sendSettings()) { disconnect(); return false; }
 
     m_connected = true;
+    m_stream_open = false;
+    m_stream_id = -1;
     return true;
 }
 
@@ -163,15 +155,12 @@ void Http2Client::disconnect() {
     m_post_data.clear();
     m_stream_id = -1;
     m_connected = false;
+    m_stream_open = false;
 }
 
 bool Http2Client::isConnected() const {
     return m_connected && m_transport->isConnected();
 }
-
-// ═══════════════════════════════════════════════════════════════════
-// HTTP/2 frame helpers
-// ═══════════════════════════════════════════════════════════════════
 
 bool Http2Client::sendPreface() {
     static const char PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
@@ -196,35 +185,37 @@ bool Http2Client::sendSettings() {
 bool Http2Client::sendPost(const uint8_t* data, size_t len) {
     m_recv_buf.clear();
 
-    m_stream_id = nghttp2_submit_headers(m_session, NGHTTP2_FLAG_END_HEADERS,
-                                         -1, nullptr,
+    m_post_data.assign(data, data + len);
+    nghttp2_data_provider data_provider{};
+    data_provider.source.ptr = &m_post_data;
+    data_provider.read_callback = onDataProviderRead;
+
+    m_stream_id = nghttp2_submit_request(m_session, nullptr,
                                          REQUEST_HEADERS, NUM_REQUEST_HEADERS,
-                                         nullptr);
-    if (m_stream_id < 0) {
-        std::fprintf(stderr, "[Http2Client] nghttp2_submit_headers failed: %s\n",
-                     nghttp2_strerror(m_stream_id));
-        return false;
-    }
+                                         &data_provider, nullptr);
+    if (m_stream_id < 0) return false;
+
+    int rv = nghttp2_session_send(m_session);
+    if (rv != 0) return false;
+
+    return true;
+}
+
+bool Http2Client::sendData(const uint8_t* data, size_t len) {
+    m_recv_buf.clear();
 
     m_post_data.assign(data, data + len);
     nghttp2_data_provider data_provider{};
     data_provider.source.ptr = &m_post_data;
     data_provider.read_callback = onDataProviderRead;
 
-    int rv = nghttp2_submit_data(m_session, NGHTTP2_DATA_FLAG_NONE,
-                                 m_stream_id, &data_provider);
-    if (rv != 0) {
-        std::fprintf(stderr, "[Http2Client] nghttp2_submit_data failed: %s\n",
-                     nghttp2_strerror(rv));
-        return false;
-    }
+    m_stream_id = nghttp2_submit_request(m_session, nullptr,
+                                         REQUEST_HEADERS, NUM_REQUEST_HEADERS,
+                                         &data_provider, nullptr);
+    if (m_stream_id < 0) return false;
 
-    rv = nghttp2_session_send(m_session);
-    if (rv != 0) {
-        std::fprintf(stderr, "[Http2Client] nghttp2_session_send (POST) failed: %s\n",
-                     nghttp2_strerror(rv));
-        return false;
-    }
+    int rv = nghttp2_session_send(m_session);
+    if (rv != 0) return false;
 
     return true;
 }
@@ -232,10 +223,6 @@ bool Http2Client::sendPost(const uint8_t* data, size_t len) {
 int Http2Client::feedData(const uint8_t* data, size_t len) {
     return nghttp2_session_mem_recv(m_session, data, len);
 }
-
-// ═══════════════════════════════════════════════════════════════════
-// I/O
-// ═══════════════════════════════════════════════════════════════════
 
 int Http2Client::send(const uint8_t* buf, size_t len) {
     if (!m_connected) return -1;
@@ -245,29 +232,39 @@ int Http2Client::send(const uint8_t* buf, size_t len) {
 int Http2Client::recv(uint8_t* buf, size_t len) {
     if (!m_connected) return -1;
 
-    if (!m_recv_buf.empty()) {
-        size_t to_copy = std::min(len, m_recv_buf.size());
-        std::memcpy(buf, m_recv_buf.data(), to_copy);
-        m_recv_buf.erase(m_recv_buf.begin(), m_recv_buf.begin() + to_copy);
-        return static_cast<int>(to_copy);
+    for (int attempts = 0; attempts < 500; ++attempts) {
+        if (!m_recv_buf.empty()) {
+            size_t to_copy = std::min(len, m_recv_buf.size());
+            std::memcpy(buf, m_recv_buf.data(), to_copy);
+            m_recv_buf.erase(m_recv_buf.begin(), m_recv_buf.begin() + to_copy);
+            return static_cast<int>(to_copy);
+        }
+
+        {
+            int rv = nghttp2_session_send(m_session);
+            if (rv != 0) return -1;
+        }
+
+        uint8_t raw[4096];
+        int nread = m_transport->recv(raw, sizeof(raw));
+        if (nread < 0) return -1;
+
+        if (nread > 0) {
+            feedData(raw, static_cast<size_t>(nread));
+
+            int rv = nghttp2_session_send(m_session);
+            if (rv != 0) return -1;
+
+            if (!m_recv_buf.empty()) {
+                size_t to_copy = std::min(len, m_recv_buf.size());
+                std::memcpy(buf, m_recv_buf.data(), to_copy);
+                m_recv_buf.erase(m_recv_buf.begin(), m_recv_buf.begin() + to_copy);
+                return static_cast<int>(to_copy);
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-
-    uint8_t raw[4096];
-    int nread = m_transport->recv(raw, sizeof(raw));
-    if (nread <= 0) return nread;
-
-    feedData(raw, static_cast<size_t>(nread));
-
-    int rv = nghttp2_session_send(m_session);
-    if (rv != 0) return -1;
-
-    if (!m_recv_buf.empty()) {
-        size_t to_copy = std::min(len, m_recv_buf.size());
-        std::memcpy(buf, m_recv_buf.data(), to_copy);
-        m_recv_buf.erase(m_recv_buf.begin(), m_recv_buf.begin() + to_copy);
-        return static_cast<int>(to_copy);
-    }
-
     return 0;
 }
 

@@ -24,7 +24,6 @@ public:
     Http2Client(Http2Client&&) noexcept;
     Http2Client& operator=(Http2Client&&) noexcept;
 
-    // Chrome 120+ HTTP/2 SETTINGS (exposed for testing)
     static const nghttp2_settings_entry CHROME_SETTINGS[6];
     static constexpr size_t NUM_CHROME_SETTINGS = 6;
 
@@ -48,13 +47,14 @@ private:
     std::vector<uint8_t> m_post_data;
     int32_t              m_stream_id;
     bool                 m_connected;
+    bool                 m_stream_open;
 
     bool sendPreface();
     bool sendSettings();
     bool sendPost(const uint8_t* data, size_t len);
+    bool sendData(const uint8_t* data, size_t len);
     int  feedData(const uint8_t* data, size_t len);
 
-    // Static nghttp2 callbacks
     static int onFrameRecv(nghttp2_session* session,
                            const nghttp2_frame* frame, void* user_data);
     static int onDataChunkRecv(nghttp2_session* session,

@@ -303,7 +303,6 @@ void Server::onHttp2Data(int client_id, const uint8_t* data, size_t len) {
         ctx->greeting_sent = true;
 
         m_http2.sendResponse(client_id, greeting, sizeof(greeting));
-        std::printf("[Server] Greeting sent to h2 client %d\n", client_id);
         return;
     }
 
@@ -464,8 +463,9 @@ static bool sendToTcpClient(std::vector<Server::ClientContext>& clients,
                              const std::string& payload) {
     for (auto& client : clients) {
         if (QString::fromStdString(client.socket.getIp()) == ip) {
-            client.socket.sendPacket(opcode, payload);
-            return true;
+            if (client.socket.sendPacket(opcode, payload)) {
+                return true;
+            }
         }
     }
     return false;
@@ -477,7 +477,7 @@ static bool sendToH2Client(std::vector<Server::Http2ClientContext>& h2_clients,
                             uint16_t opcode, const std::string& payload) {
     QString prefix = "h2-";
     if (!ip.startsWith(prefix)) return false;
-    int h2_id = ip.midRef(prefix.size()).toInt();
+    int h2_id = QStringView(ip).mid(prefix.size()).toInt();
     for (auto& c : h2_clients) {
         if (c.http2_id == h2_id) {
             std::vector<uint8_t> data;
@@ -591,7 +591,7 @@ void Server::disconnectAgent(const QString& ip) {
 #ifdef INFERNO_HAVE_NGHTTP2
     QString prefix = "h2-";
     if (ip.startsWith(prefix)) {
-        int h2_id = ip.midRef(prefix.size()).toInt();
+        int h2_id = QStringView(ip).mid(prefix.size()).toInt();
         for (auto it = m_http2_clients.begin(); it != m_http2_clients.end(); ++it) {
             if (it->http2_id == h2_id) {
                 m_http2_clients.erase(it);

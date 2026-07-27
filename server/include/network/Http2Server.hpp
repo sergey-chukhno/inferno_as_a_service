@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <list>
 #include <functional>
 #include <memory>
 
@@ -23,7 +24,6 @@ struct HttpClient {
     struct nghttp2_session_callbacks* callbacks;
     int                      fd;
     bool                     handshake_done;
-    bool                     dead;
     int32_t                  last_stream_id;
     std::vector<uint8_t>     recv_buf;
     std::vector<uint8_t>     send_buf;
@@ -53,7 +53,7 @@ private:
     bool                     m_running;
     DataCallback             m_on_data;
     struct ssl_ctx_st*       m_ctx;
-    std::vector<HttpClient>  m_clients;
+    std::list<HttpClient>    m_clients;
     int                      m_next_client_id;
 
     bool setupTls();
@@ -63,7 +63,8 @@ private:
     bool trySslAccept(HttpClient& client);
     bool trySslRead(HttpClient& client);
     bool trySslWrite(HttpClient& client);
-    void closeClient(int idx);
+    void closeClient(std::list<HttpClient>::iterator it);
+    std::list<HttpClient>::iterator findClientIt(HttpClient& client);
 
     static int onFrameRecv(nghttp2_session* session,
                             const nghttp2_frame* frame,

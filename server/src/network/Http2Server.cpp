@@ -77,7 +77,7 @@ int Http2Server::onDataChunkRecv(nghttp2_session* /*session*/,
                                   const uint8_t* data, size_t len,
                                   void* user_data) {
     auto* self = static_cast<HttpClient*>(user_data);
-    if (!self || !data || len == 0 || self->dead) return 0;
+    if (!self || !data || len == 0) return 0;
     if (self->recv_buf.size() > 1024 * 1024) return 0;
     self->recv_buf.insert(self->recv_buf.end(), data, data + len);
     return 0;
@@ -225,7 +225,7 @@ bool Http2Server::trySslAccept(HttpClient& client) {
 
         int rv = nghttp2_session_server_new(&client.session, client.callbacks, &client);
         if (rv != 0) {
-            closeClient(static_cast<int>(&client - m_clients.data()));
+            closeClient(findClientIt(client));
             return false;
         }
 
@@ -240,13 +240,13 @@ bool Http2Server::trySslAccept(HttpClient& client) {
     }
     int err = SSL_get_error(client.ssl, ret);
     if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
-        closeClient(static_cast<int>(&client - m_clients.data()));
+        closeClient(findClientIt(client));
     }
     return false;
 }
 
 bool Http2Server::trySslRead(HttpClient& client) {
-    if (!client.handshake_done || client.dead) return false;
+    if (!client.handshake_done) return false;
     uint8_t buf[4096];
     ERR_clear_error();
     int nread = SSL_read(client.ssl, buf, static_cast<int>(sizeof(buf)));
@@ -263,12 +263,12 @@ bool Http2Server::trySslRead(HttpClient& client) {
         return true;
     }
     if (nread == 0) {
-        closeClient(static_cast<int>(&client - m_clients.data()));
+        closeClient(findClientIt(client));
         return false;
     }
     int err = SSL_get_error(client.ssl, nread);
     if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
-        closeClient(static_cast<int>(&client - m_clients.data()));
+        closeClient(findClientIt(client));
     }
     return false;
 }
@@ -284,7 +284,7 @@ bool Http2Server::trySslWrite(HttpClient& client) {
     }
     int err = SSL_get_error(client.ssl, written);
     if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
-        closeClient(static_cast<int>(&client - m_clients.data()));
+        closeClient(findClientIt(client));
     }
     return false;
 }
@@ -292,25 +292,19 @@ bool Http2Server::trySslWrite(HttpClient& client) {
 void Http2Server::poll() {
     if (!m_running) return;
 
-    m_clients.reserve(m_clients.size() + 8);
     acceptNewClient();
 
-    for (size_t i = 0; i < m_clients.size(); ) {
-        if (m_clients[i].dead) { ++i; continue; }
-        size_t prev = m_clients.size();
-        pollClient(m_clients[i]);
-        if (m_clients.size() == prev) {
-            ++i;
-        }
+    for (auto it = m_clients.begin(); it != m_clients.end(); ) {
+        auto next = std::next(it);
+        pollClient(*it);
+        it = next;
     }
-    m_clients.erase(std::remove_if(m_clients.begin(), m_clients.end(),
-        [](const HttpClient& c) { return c.dead; }), m_clients.end());
 }
 
 int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
     for (auto& client : m_clients) {
         if (client.id != client_id) continue;
-        if (!client.session || !client.ssl || client.dead) return -1;
+        if (!client.session || !client.ssl) return -1;
 
         int32_t stream_id = client.last_stream_id;
         if (stream_id <= 0) stream_id = 1;
@@ -358,20 +352,21 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
     return -1;
 }
 
-void Http2Server::closeClient(int idx) {
-    if (idx < 0 || idx >= static_cast<int>(m_clients.size())) return;
-    auto& client = m_clients[idx];
-    if (client.dead) return;
+std::list<HttpClient>::iterator Http2Server::findClientIt(HttpClient& client) {
+    for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+        if (&(*it) == &client) return it;
+    }
+    return m_clients.end();
+}
+
+void Http2Server::closeClient(std::list<HttpClient>::iterator it) {
+    auto& client = *it;
     std::printf("[Http2Server] Client %d disconnected\n", client.id);
     if (client.session) nghttp2_session_del(client.session);
     if (client.callbacks) nghttp2_session_callbacks_del(client.callbacks);
     if (client.ssl) { SSL_shutdown(client.ssl); SSL_free(client.ssl); }
     if (client.fd >= 0) SOCKET_CLOSE(client.fd);
-    client.session = nullptr;
-    client.callbacks = nullptr;
-    client.ssl = nullptr;
-    client.fd = -1;
-    client.dead = true;
+    m_clients.erase(it);
 }
 
 } // namespace inferno

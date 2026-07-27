@@ -70,12 +70,19 @@ int main(int argc, char** argv) {
     }
 
     uint16_t port = 4242;
+    uint16_t http2_port = 0;
     if (argc > 1) {
         port = static_cast<uint16_t>(std::stoi(argv[1]));
     }
+    {
+        QString envPort = qEnvironmentVariable("INFERNO_HTTP2_PORT");
+        if (!envPort.isEmpty()) {
+            http2_port = static_cast<uint16_t>(envPort.toUInt());
+        }
+    }
 
     // 1. Create Server and UI
-    inferno::Server server(port);
+    inferno::Server server(port, http2_port);
     inferno::MainWindow window(&server);
 
     // 2. Move Server to a Worker Thread

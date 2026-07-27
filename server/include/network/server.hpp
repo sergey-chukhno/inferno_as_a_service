@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../../common/include/Socket.hpp"
+#include "../../common/include/Packet.hpp"
+#include "Http2Server.hpp"
 #include <QObject>
 #include <QString>
 #include <QVector>
@@ -18,18 +20,25 @@ public:
         std::vector<uint8_t> buffer;
     };
 
-    // Coplien
-    explicit Server(uint16_t port = 0, QObject* parent = nullptr);
+    struct Http2ClientContext {
+        int                  http2_id;
+        uint8_t              session_key[Packet::SESSION_KEY_SIZE]{};
+        uint64_t             send_counter = 0;
+        uint64_t             recv_counter = 0;
+        bool                 malleable = false;
+        bool                 greeting_sent = false;
+        std::vector<uint8_t> buffer;
+    };
+
+    explicit Server(uint16_t port = 0, uint16_t http2_port = 0, QObject* parent = nullptr);
     ~Server() override;
     Server(const Server&)            = delete;
     Server& operator=(const Server&) = delete;
 
-    // Core
-    bool start();  // bind + listen
-    void run();    // select() loop
+    bool start();
+    void run();
     void stop();
 
-    // Command Dispatch (Thread-safe slots)
     void sendShellCommand(const QString& ip, const QString& cmd);
     void requestProcessList(const QString& ip);
     void toggleKeylogger(const QString& ip, bool active);
@@ -40,7 +49,6 @@ public:
     void sendScreenshotCommand(const QString& ip, uint8_t subtype = 1);
     void sendTccGrantCommand(const QString& ip, const QString& bundleId);
 
-    // Getters
     [[nodiscard]] bool     isRunning() const;
     [[nodiscard]] uint16_t getPort()   const;
 
@@ -61,13 +69,23 @@ signals:
 
 private:
     void processPacketBuffer(ClientContext& client);
+    void processHttp2Packet(Http2ClientContext& client);
+    void onHttp2Data(int client_id, const uint8_t* data, size_t len);
+    int  sendToHttp2Client(int http2_id, uint16_t opcode, const std::string& payload);
+    Http2ClientContext* findHttp2Client(int http2_id);
 
 private:
-    Socket                     m_listen_socket; 
-    std::vector<ClientContext> m_clients;       
+    Socket                     m_listen_socket;
+    std::vector<ClientContext> m_clients;
     uint16_t                   m_port;
     bool                       m_running;
     time_t                     m_last_heartbeat;
+    uint16_t                   m_http2_port;
+
+#ifdef INFERNO_HAVE_NGHTTP2
+    Http2Server                      m_http2;
+    std::vector<Http2ClientContext>  m_http2_clients;
+#endif
 
     static std::string buildCmdExecPacket(const std::string& command);
     static std::string sanitizeOutput(const std::string& s, size_t offset, size_t len);

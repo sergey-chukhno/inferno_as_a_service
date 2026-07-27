@@ -49,6 +49,7 @@ add_library(inferno_common STATIC
     common/src/Packet.cpp
     common/src/CryptoContext.cpp
     common/src/TlsTransport.cpp
+    common/src/C2Transport.cpp
 )
 target_include_directories(inferno_common PUBLIC common/include)
 target_link_libraries(inferno_common PUBLIC OpenSSL::Crypto OpenSSL::SSL)
@@ -128,6 +129,7 @@ if(NGHTTP2_FOUND)
         ${CMAKE_SOURCE_DIR}
         ${NGHTTP2_INCLUDE_DIR}
     )
+    target_compile_definitions(inferno_client PRIVATE INFERNO_HAVE_NGHTTP2)
 endif()
 if(WIN32)
     target_sources(inferno_client PRIVATE

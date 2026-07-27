@@ -14,10 +14,10 @@ namespace inferno {
 
 class TlsTransport;
 
-class Http2Client {
+class Http2Client : public ITransport {
 public:
     Http2Client();
-    ~Http2Client();
+    ~Http2Client() override;
 
     Http2Client(const Http2Client&) = delete;
     Http2Client& operator=(const Http2Client&) = delete;
@@ -28,12 +28,14 @@ public:
     static const nghttp2_settings_entry CHROME_SETTINGS[6];
     static constexpr size_t NUM_CHROME_SETTINGS = 6;
 
-    bool connect(const std::string& host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    bool connect(const std::string& host, uint16_t port) override;
+    void disconnect() override;
+    bool isConnected() const override;
 
-    int recv(uint8_t* buf, size_t len);
-    int send(const uint8_t* buf, size_t len);
+    int recv(uint8_t* buf, size_t len) override;
+    int send(const uint8_t* buf, size_t len) override;
+
+    TransportType type() const override { return TransportType::HTTP2; }
 
     ITransport& transport();
 

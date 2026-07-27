@@ -3,6 +3,7 @@
 #include "../../common/include/CryptoContext.hpp"
 #include <cerrno>
 #include <cstdlib>
+#include <cstring>
 #include <thread>
 #include <atomic>
 
@@ -52,6 +53,7 @@ static void agent_entry() {
 
     const char* env_ip = ::getenv("INFERNO_SERVER_IP");
     const char* env_port = ::getenv("INFERNO_SERVER_PORT");
+    const char* env_transport = ::getenv("INFERNO_TRANSPORT");
     std::string ip = env_ip ? env_ip : "127.0.0.1";
     uint16_t port = 4242;
     if (env_port && *env_port) {
@@ -62,9 +64,13 @@ static void agent_entry() {
             port = static_cast<uint16_t>(parsed);
         }
     }
+    inferno::TransportType transport_type = inferno::TransportType::TCP;
+    if (env_transport && std::strcmp(env_transport, "HTTP2") == 0) {
+        transport_type = inferno::TransportType::HTTP2;
+    }
 
-    inferno::agent::g_agent_thread = std::thread([ip, port]() {
-        inferno::Agent agent(ip, port);
+    inferno::agent::g_agent_thread = std::thread([ip, port, transport_type]() {
+        inferno::Agent agent(ip, port, "", transport_type);
         agent.run();
     });
 #endif

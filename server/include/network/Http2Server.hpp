@@ -23,11 +23,10 @@ struct HttpClient {
     struct nghttp2_session_callbacks* callbacks;
     int                      fd;
     bool                     handshake_done;
-    bool                     greeting_sent;
-    bool                     greeting_generated;
-    uint8_t                  greeting[64];
+    int32_t                  last_stream_id;
     std::vector<uint8_t>     recv_buf;
     std::vector<uint8_t>     send_buf;
+    std::vector<uint8_t>     pending_response;
 };
 
 class Http2Server {
@@ -63,7 +62,6 @@ private:
     bool trySslAccept(HttpClient& client);
     bool trySslRead(HttpClient& client);
     bool trySslWrite(HttpClient& client);
-    void handleGreeting(HttpClient& client, const uint8_t* data, size_t len);
     void closeClient(int idx);
 
     static int onFrameRecv(nghttp2_session* session,

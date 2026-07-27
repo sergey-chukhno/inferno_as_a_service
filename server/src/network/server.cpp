@@ -280,15 +280,27 @@ void Server::onHttp2Data(int client_id, const uint8_t* data, size_t len) {
     if (!ctx) return;
 
     if (!ctx->greeting_sent) {
+        uint8_t greeting[CryptoContext::GREETING_SIZE];
+        if (RAND_bytes(greeting, sizeof(greeting)) != 1) {
+            std::fprintf(stderr, "[Server] Greeting generation failed for h2 client %d\n", client_id);
+            return;
+        }
+
+        auto key = CryptoContext::deriveSessionKey(greeting);
+        if (key.size() != Packet::SESSION_KEY_SIZE) {
+            std::fprintf(stderr, "[Server] Greeting key derivation failed for h2 client %d\n", client_id);
+            return;
+        }
+        std::memcpy(ctx->session_key, key.data(), Packet::SESSION_KEY_SIZE);
+        ctx->malleable = true;
+        ctx->send_counter = 0;
+        ctx->recv_counter = 0;
         ctx->greeting_sent = true;
 
-        auto key = CryptoContext::deriveSessionKey(data);
-        if (key.size() == Packet::SESSION_KEY_SIZE) {
-            std::memcpy(ctx->session_key, key.data(), Packet::SESSION_KEY_SIZE);
-            ctx->malleable = true;
-            ctx->send_counter = 0;
-            ctx->recv_counter = 0;
-        }
+#ifdef INFERNO_HAVE_NGHTTP2
+        m_http2.sendResponse(client_id, greeting, sizeof(greeting));
+        std::printf("[Server] Greeting sent to h2 client %d\n", client_id);
+#endif
         return;
     }
 

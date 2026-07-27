@@ -50,9 +50,12 @@ static int alpn_select_cb(SSL* /*ssl*/, const unsigned char** out,
 
 int Http2Server::onBeginHeaders(nghttp2_session* /*session*/,
                                  const nghttp2_frame* frame,
-                                 void* /*user_data*/) {
+                                 void* user_data) {
+    auto* self = static_cast<HttpClient*>(user_data);
+    if (!self) return 0;
     if (frame->hd.type == NGHTTP2_HEADERS &&
         frame->headers.cat == NGHTTP2_HCAT_REQUEST) {
+        self->last_stream_id = frame->hd.stream_id;
         std::printf("[Http2Server] HEADERS stream=%d\n", frame->hd.stream_id);
     }
     return 0;
@@ -194,6 +197,7 @@ void Http2Server::acceptNewClient() {
     client.id = m_next_client_id++;
     client.ssl = ssl;
     client.fd = fd;
+    client.last_stream_id = 1;
     m_clients.push_back(std::move(client));
 }
 
@@ -252,15 +256,10 @@ bool Http2Server::trySslRead(HttpClient& client) {
         trySslWrite(client);
 
         if (!client.recv_buf.empty()) {
-            if (!client.greeting_sent) {
-                handleGreeting(client, client.recv_buf.data(), client.recv_buf.size());
-                client.recv_buf.clear();
-            } else {
-                if (m_on_data) {
-                    m_on_data(client.id, client.recv_buf.data(), client.recv_buf.size());
-                }
-                client.recv_buf.clear();
+            if (m_on_data) {
+                m_on_data(client.id, client.recv_buf.data(), client.recv_buf.size());
             }
+            client.recv_buf.clear();
         }
         return true;
     }
@@ -291,20 +290,6 @@ bool Http2Server::trySslWrite(HttpClient& client) {
     return false;
 }
 
-void Http2Server::handleGreeting(HttpClient& client,
-                                  const uint8_t* /*data*/, size_t /*len*/) {
-    if (!client.greeting_generated) {
-        if (RAND_bytes(client.greeting, sizeof(client.greeting)) != 1) {
-            std::fprintf(stderr, "[Http2Server] Greeting generation failed for client %d\n", client.id);
-            return;
-        }
-        client.greeting_generated = true;
-    }
-    sendResponse(client.id, client.greeting, sizeof(client.greeting));
-    client.greeting_sent = true;
-    std::printf("[Http2Server] Greeting sent to client %d\n", client.id);
-}
-
 void Http2Server::poll() {
     if (!m_running) return;
 
@@ -327,14 +312,15 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
         nghttp2_nv headers[] = {
             {(uint8_t*)":status", (uint8_t*)"200", 7, 3, NGHTTP2_NV_FLAG_NONE},
         };
-        nghttp2_submit_headers(client.session, NGHTTP2_FLAG_END_HEADERS, 1,
-                               nullptr, headers, 1, nullptr);
+        int32_t stream_id = client.last_stream_id;
+        if (stream_id <= 0) stream_id = 1;
+        nghttp2_submit_headers(client.session, NGHTTP2_FLAG_END_HEADERS,
+                               stream_id, nullptr, headers, 1, nullptr);
 
         if (data && len > 0) {
             nghttp2_data_provider provider{};
-            std::vector<uint8_t> response_data(data, data + len);
-
-            provider.source.ptr = &response_data;
+            client.pending_response.assign(data, data + len);
+            provider.source.ptr = &client.pending_response;
             provider.read_callback = [](nghttp2_session* /*session*/,
                                          int32_t /*stream_id*/,
                                          uint8_t* buf, size_t length,
@@ -355,7 +341,8 @@ int Http2Server::sendResponse(int client_id, const uint8_t* data, size_t len) {
                 return static_cast<ssize_t>(to_copy);
             };
 
-            nghttp2_submit_data(client.session, NGHTTP2_DATA_FLAG_NONE, 1, &provider);
+            nghttp2_submit_data(client.session, NGHTTP2_DATA_FLAG_NONE,
+                                stream_id, &provider);
         }
 
         int rv = nghttp2_session_send(client.session);

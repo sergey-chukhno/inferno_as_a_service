@@ -23,6 +23,7 @@ struct HttpClient {
     struct nghttp2_session_callbacks* callbacks;
     int                      fd;
     bool                     handshake_done;
+    bool                     dead;
     int32_t                  last_stream_id;
     std::vector<uint8_t>     recv_buf;
     std::vector<uint8_t>     send_buf;

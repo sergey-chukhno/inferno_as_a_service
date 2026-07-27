@@ -101,6 +101,11 @@ void Server::run() {
             for (auto& client : m_clients) {
                 client.socket.sendPacket(static_cast<uint16_t>(Opcode::PING), "");
             }
+#ifdef INFERNO_HAVE_NGHTTP2
+            for (auto& h2c : m_http2_clients) {
+                sendToHttp2Client(h2c.http2_id, static_cast<uint16_t>(Opcode::PING), "");
+            }
+#endif
         }
 
         if (FD_ISSET(m_listen_socket.getFd(), &read_fds)) {
@@ -297,10 +302,8 @@ void Server::onHttp2Data(int client_id, const uint8_t* data, size_t len) {
         ctx->recv_counter = 0;
         ctx->greeting_sent = true;
 
-#ifdef INFERNO_HAVE_NGHTTP2
         m_http2.sendResponse(client_id, greeting, sizeof(greeting));
         std::printf("[Server] Greeting sent to h2 client %d\n", client_id);
-#endif
         return;
     }
 

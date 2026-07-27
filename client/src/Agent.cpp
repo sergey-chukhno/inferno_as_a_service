@@ -173,6 +173,13 @@ void Agent::handleConnecting() {
         std::cout << "[Agent] Connection established." << std::endl;
         m_reconnect_delay = MIN_BACKOFF;
         m_state = AgentState::CONNECTED;
+
+        // HTTP/2: agent must initiate all streams, so send SYS_RES_INFO proactively
+        if (m_transport.transport().type() == TransportType::HTTP2) {
+            std::string info = getSystemInfo();
+            m_transport.sendPacket(static_cast<uint16_t>(Opcode::SYS_RES_INFO), info);
+            std::cout << "[Agent] Sent system info via HTTP/2" << std::endl;
+        }
     } else {
         // Exponential backoff with jitter
         thread_local std::mt19937 rng(std::random_device{}());

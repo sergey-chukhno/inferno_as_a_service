@@ -7,6 +7,7 @@
 #include <QString>
 #include <QVector>
 #include <vector>
+#include <list>
 #include <deque>
 #include <mutex>
 #include <cstdint>
@@ -90,7 +91,7 @@ private:
 
 #ifdef INFERNO_HAVE_NGHTTP2
     Http2Server                      m_http2;
-    std::vector<Http2ClientContext>  m_http2_clients;
+    std::list<Http2ClientContext>    m_http2_clients;
     std::mutex                       m_h2_mutex;
 #endif
 

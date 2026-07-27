@@ -260,10 +260,18 @@ bool Http2Server::trySslRead(HttpClient& client) {
         std::fprintf(stderr, "[Http2Server] trySslRead client=%d recv_buf_after=%zu\n",
                      client.id, client.recv_buf.size());
         if (!client.recv_buf.empty()) {
+    std::fflush(stderr);
+            std::fprintf(stderr, "[Http2Server] CALLING m_on_data client=%d size=%zu\n",
+                         client.id, client.recv_buf.size());
+            std::fflush(stderr);
             if (m_on_data) {
                 m_on_data(client.id, client.recv_buf.data(), client.recv_buf.size());
+            } else {
+                std::fprintf(stderr, "[Http2Server] m_on_data is NULL!\n");
             }
             client.recv_buf.clear();
+        } else {
+            std::fprintf(stderr, "[Http2Server] recv_buf empty for client=%d\n", client.id);
         }
         return true;
     }

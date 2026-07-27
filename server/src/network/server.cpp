@@ -518,7 +518,7 @@ static bool sendToTcpClient(std::vector<Server::ClientContext>& clients,
 #ifdef INFERNO_HAVE_NGHTTP2
 static std::mutex g_h2_cmd_mutex;
 
-static bool sendToH2Client(std::vector<Server::Http2ClientContext>& h2_clients,
+static bool sendToH2Client(std::list<Server::Http2ClientContext>& h2_clients,
                             const QString& ip,
                             uint16_t opcode, const std::string& payload) {
     QString prefix = "h2-";

@@ -436,8 +436,7 @@ Server::Http2ClientContext* Server::findHttp2Client(int http2_id) {
     for (auto& c : m_http2_clients) {
         if (c.http2_id == http2_id) return &c;
     }
-    Http2ClientContext ctx;
-    std::memset(&ctx, 0, sizeof(ctx));
+    Http2ClientContext ctx = {};
     ctx.http2_id = http2_id;
     m_http2_clients.push_back(ctx);
     return &m_http2_clients.back();

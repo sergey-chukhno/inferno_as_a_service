@@ -75,6 +75,7 @@ private:
 
     // Mapping Buffer
     QMap<QString, QString> m_agentIpToUuid; // Maps IP to persistent UUID
+    QMap<QString, int> m_agentConnectionCount; // UUID -> active TCP connection count (handles shim + injected reconnects)
     
     // Animation State
     QPushButton*    m_btnScan;

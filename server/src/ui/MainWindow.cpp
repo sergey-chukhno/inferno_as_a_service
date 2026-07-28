@@ -277,6 +277,7 @@ void MainWindow::onAgentConnected(const QString& ip, const QString& info) {
     QString uuid = match.hasMatch() ? match.captured(1) : "UNKNOWN_UUID";
     m_agentIpToUuid[ip] = uuid;
     
+    m_agentConnectionCount[uuid]++;
     Inferno_Database::instance().setAgentOnlineStatus(uuid, true);
 
     QString hostname = "Unknown", osInfo = "Unknown";
@@ -327,13 +328,22 @@ void MainWindow::onAgentConnected(const QString& ip, const QString& info) {
 
 void MainWindow::onAgentDisconnected(const QString& ip) {
     QString uuid = m_agentIpToUuid.value(ip);
-    Inferno_Database::instance().setAgentOnlineStatus(uuid, false);
+
+    m_agentConnectionCount[uuid]--;
+    bool stillAlive = (m_agentConnectionCount.value(uuid) > 0);
+
+    if (!stillAlive) {
+        Inferno_Database::instance().setAgentOnlineStatus(uuid, false);
+    }
 
     for (int i = 0; i < m_agentList->count(); ++i) {
-        if (m_agentList->item(i)->data(Qt::UserRole).toString() == ip &&
-            m_agentList->item(i)->text().startsWith("🟢")) {
-            QString currentText = m_agentList->item(i)->text();
-            m_agentList->item(i)->setText("🔴" + currentText.mid(2));
+        auto* item = m_agentList->item(i);
+        if (item->data(Qt::UserRole + 1).toString() == uuid &&
+            item->text().startsWith("🟢")) {
+            if (!stillAlive) {
+                QString currentText = item->text();
+                item->setText("🔴" + currentText.mid(2));
+            }
             break;
         }
     }

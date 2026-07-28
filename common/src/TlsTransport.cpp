@@ -19,6 +19,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <unistd.h>
+#include <fcntl.h>
 #define SOCKET_CLOSE(fd) ::close(fd)
 #endif
 
@@ -217,6 +218,14 @@ bool TlsTransport::connect(const std::string& host, uint16_t port) {
         m_fd = INVALID_SOCKET;
         return false;
     }
+
+#ifdef _WIN32
+    u_long mode = 1;
+    ::ioctlsocket(m_fd, FIONBIO, &mode);
+#else
+    int flags = ::fcntl(m_fd, F_GETFL, 0);
+    if (flags >= 0) ::fcntl(m_fd, F_SETFL, flags | O_NONBLOCK);
+#endif
 
     m_connected = true;
     return true;

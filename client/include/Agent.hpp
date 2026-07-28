@@ -2,6 +2,7 @@
 
 #include "../../common/include/Socket.hpp"
 #include "../../common/include/Packet.hpp"
+#include "../../common/include/C2Transport.hpp"
 #include "ProcessProfiler.hpp"
 #include "ShellExecutor.hpp"
 #include "KeyLogger.hpp"
@@ -29,7 +30,8 @@ public:
     // Coplien Canonical Form
     Agent();
     Agent(const std::string& server_ip, uint16_t server_port,
-          const std::string& binary_path = "");
+          const std::string& binary_path = "",
+          TransportType transport_type = TransportType::TCP);
     ~Agent();
     Agent(const Agent&) = delete;
     Agent& operator=(const Agent&) = delete;
@@ -93,7 +95,7 @@ private:
     uint16_t m_server_port;
     std::string m_binary_path;
     AgentState m_state;
-    Socket m_socket;
+    C2Transport m_transport;
     std::atomic<bool> m_running;
     std::vector<uint8_t> m_receive_buffer;
     ProcessProfiler m_profiler;

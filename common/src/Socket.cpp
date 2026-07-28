@@ -177,7 +177,6 @@ bool Socket::connectTo(const std::string& ip, uint16_t port, bool expectGreeting
     m_ip = ip;
     m_port = port;
 
-    setReceiveTimeout(10);
     setKeepAlive(30, 10);
 
     if (expectGreeting) {
@@ -390,7 +389,7 @@ uint16_t Socket::getPort() const {
 // ── ITransport interface ──────────────────────────────────────────
 
 bool Socket::connect(const std::string& host, uint16_t port) {
-    return connectTo(host, port, true);
+    return connectTo(host, port, false);
 }
 
 void Socket::disconnect() {

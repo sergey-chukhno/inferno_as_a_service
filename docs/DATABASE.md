@@ -1,76 +1,204 @@
-# 🗄️ Database Architecture (Circle 5: Wrath)
+# Database Architecture
 
 ## 1. Overview
-The Inferno C&C utilizes **PostgreSQL 16** for forensic-compliant, production-grade persistence. The database layer is encapsulated in the `Inferno_Database` singleton, which handles asynchronous connections, schema migrations, and binary asset storage.
 
-## 2. Tactical Schema Specification
+Inferno uses **PostgreSQL 16** for production and falls back to **SQLite (QSQLITE)** in CI/test environments. The database layer is encapsulated in the `Inferno_Database` singleton (`server/src/database/Inferno_Database.cpp`). All credentials are resolved via environment variables (`INFERNO_DB_*`).
 
-### `agents` Table
+### Connection Management
 
-Stores immutable identity and session metadata for all profiled victims.
-- `id`: SERIAL PRIMARY KEY
-- `uuid`: VARCHAR(64) UNIQUE (Persistent hardware-based fingerprint)
-- `ip_address`: VARCHAR(45) (Volatile last-seen IP)
-- `hostname`: TEXT
-- `os_info`: TEXT
-- `first_seen`: TIMESTAMP
-- `last_seen`: TIMESTAMP
-- `is_online`: BOOLEAN
+```cpp
+// Attempt PostgreSQL first, fall back to SQLite
+m_db = QSqlDatabase::addDatabase("QPSQL");  // or "QSQLITE"
+m_db.setHostName(qEnvironmentVariable("INFERNO_DB_HOST", "127.0.0.1"));
+m_db.setPort(qEnvironmentVariable("INFERNO_DB_PORT", "5432").toUShort());
+m_db.setDatabaseName(qEnvironmentVariable("INFERNO_DB_NAME", "inferno"));
+m_db.setUserName(qEnvironmentVariable("INFERNO_DB_USER", "inferno"));
+m_db.setPassword(qEnvironmentVariable("INFERNO_DB_PASS", ""));
+```
 
-#### Hardware-Based UUID Fingerprint Generation
-To ensure victim tracking is resilient across disconnections, reboots, and network configuration changes (such as dynamic IP reassignments), the Agent calculates a unique hardware fingerprint:
-* **macOS (Darwin)**: Interrogates the native **IOKit registry** (`kIOMainPortDefault` / `IOPlatformExpertDevice`) to query the platform hardware serial number (`kIOPlatformSerialNumberKey`). This provides an immutable, physical identifier prefixing it as `MAC-<Serial>`.
-* **Linux**: Reads from system descriptor file `/etc/machine-id` (falling back to `/var/lib/dbus/machine-id`). This provides a unique, persistent installation identifier prefixing it as `LINUX-<Machine-ID>`.
+PostgreSQL is bound to `127.0.0.1` to prevent remote exposure.
 
-#### Persistent UUID Mapping vs Volatile IP Command Routing
-The C2 GUI manages the connection state by decoupling the network addressing from the persistent client row:
-* **Identification & Duplication Prevention**: When an agent connects, the list view searches for an existing item comparing the persistent UUID stored under role `Qt::UserRole + 1`. If found, it updates the existing list item rather than creating a duplicate row.
-* **Network Command Dispatching**: The active connection socket operates using IP address endpoints. When an agent updates or reconnects, the list item updates its stored volatile IP metadata under role `Qt::UserRole`. Operator command clicks (shell commands, keylogger toggles, process refreshes) retrieve this active IP mapping to route packets to the appropriate network descriptor.
+---
 
-### `telemetry` Table
-Stores historical streams of agent data (Process Lists, Shell Output, System Events).
-- `id`: SERIAL PRIMARY KEY
-- `agent_uuid`: VARCHAR(64) (Foreign Key)
-- `type`: VARCHAR(32) (e.g., "SHELL", "PROC")
-- `content`: TEXT
-- `timestamp`: TIMESTAMP
+## 2. Schema (PostgreSQL)
 
-### `keylogs` Table
-Stores persistent keystroke captures grouped by agent.
-- `id`: SERIAL PRIMARY KEY
-- `agent_id`: INTEGER (Foreign Key)
-- `data`: TEXT
-- `timestamp`: TIMESTAMP
+### `agents` — Agent Identity & Session Tracking
 
-### `loot` Table
-Stores high-volume binary exfiltration assets (Screenshots, Assets, Files).
-- `id`: SERIAL PRIMARY KEY
-- `agent_id`: INTEGER (Foreign Key)
-- `filename`: TEXT
-- `file_type`: VARCHAR(32) (e.g., "PNG", "DOCX")
-- `content`: BYTEA (Binary storage)
-- `timestamp`: TIMESTAMP
+```sql
+CREATE TABLE IF NOT EXISTS agents (
+    id          SERIAL PRIMARY KEY,
+    uuid        VARCHAR(64) UNIQUE,
+    ip_address  VARCHAR(45),
+    hostname    TEXT,
+    os_info     TEXT,
+    first_seen  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_seen   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_online   BOOLEAN DEFAULT TRUE
+);
+```
 
-### `intelligence` Table (Circle 6: Hérésie)
+| Column | Purpose |
+|---|---|
+| `uuid` | Hardware-derived persistent fingerprint (`MAC-<serial>`, `LINUX-<machine-id>`, `WIN-<MachineGuid>`) |
+| `ip_address` | Volatile last-seen IP (updated on every reconnect) |
+| `hostname` | Machine hostname |
+| `os_info` | OS version string (e.g., `Darwin 24.6.0 (arm64)`) |
+| `is_online` | Toggled by `setAgentOnlineStatus()` on connect/disconnect |
 
-Stores classified findings (Emails, Phone Numbers, Credit Cards, Passwords) extracted from keystrokes and telemetry.
-- `id`: SERIAL PRIMARY KEY
-- `agent_uuid`: VARCHAR(64) (Foreign Key)
-- `data_type`: VARCHAR(32) (e.g., "EMAIL", "PHONE", "CREDIT_CARD", "PASSWORD")
-- `value`: TEXT
-- `context`: TEXT
-- `timestamp`: TIMESTAMP
-- **Uniqueness Index**: Configured unique index on `(agent_uuid, data_type, value)` to enforce logical uniqueness.
+**Registration UPSERT** (called from `MainWindow::onAgentConnected`):
 
-## 3. Real-time Substring Merging & Deduplication
+```sql
+INSERT INTO agents (uuid, ip_address, hostname, os_info, last_seen, is_online)
+VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, TRUE)
+ON CONFLICT (uuid) DO UPDATE SET
+    ip_address = EXCLUDED.ip_address,
+    hostname = EXCLUDED.hostname,
+    os_info = EXCLUDED.os_info,
+    last_seen = EXCLUDED.last_seen,
+    is_online = EXCLUDED.is_online
+```
 
-To prevent database clutter and UI flooding when users are actively typing in real-time, the database layer implements a substring checking and merging pipeline in `logIntelligence`:
-- **Sub-sequence Discarding**: If a new extraction is a substring of an already logged value (e.g., trying to log `+33744181920` when `+337441819201` is already in the database), the query is discarded.
-- **Dynamic Extension/Merging**: If the incoming value is an extension of an existing substring finding (e.g., logging `+337441819201` over `+33744181920`), the existing row is updated to the extended value and updated timestamp, and any duplicate intermediate fragments are deleted.
+The `id` is retrieved via `SELECT id FROM agents WHERE uuid = $1` after the UPSERT.
 
-## 4. OPSEC & Connection Management
+### `telemetry` — Shell Output & Process Lists
 
-- **Environment Driven**: All credentials are resolved via `.env` variables (`INFERNO_DB_*`).
-- **Local Isolation**: PostgreSQL is bound to `127.0.0.1` to prevent remote exposure.
-- **Cross-Platform Resilience**: Automated TDD fallback to in-memory `QSQLITE` for hostile CI environments (macOS).
-- **Statement Stability**: QPSQL driver is configured with named placeholders to prevent statement caching regressions.
+```sql
+CREATE TABLE IF NOT EXISTS telemetry (
+    id          SERIAL PRIMARY KEY,
+    agent_uuid  VARCHAR(64) REFERENCES agents(uuid),
+    type        VARCHAR(32),
+    content     TEXT,
+    timestamp   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+| `type` values | Source |
+|---|---|
+| `SHELL` | `CMD_RES` — shell command output |
+| `PROC` | `PROC_LIST_RES` — process snapshot |
+
+### `keylogs` — Keystroke Captures
+
+```sql
+CREATE TABLE IF NOT EXISTS keylogs (
+    id          SERIAL PRIMARY KEY,
+    agent_id    INTEGER REFERENCES agents(id),
+    data        TEXT,
+    timestamp   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+`logKeylog()` inserts a row for each keylog dump event. The `getKeylogHistory()` method retrieves all rows for a given UUID joined via agents.
+
+### `loot` — Binary Exfiltration (Screenshots, Files)
+
+```sql
+CREATE TABLE IF NOT EXISTS loot (
+    id          SERIAL PRIMARY KEY,
+    agent_id    INTEGER REFERENCES agents(id),
+    filename    TEXT,
+    file_type   VARCHAR(32),
+    content     BYTEA,
+    timestamp   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Used currently for screenshots saved via `MediaPanel → saveToLootRequested`.
+
+### `intelligence` — Classified Findings
+
+```sql
+CREATE TABLE IF NOT EXISTS intelligence (
+    id          SERIAL PRIMARY KEY,
+    agent_uuid  VARCHAR(64) REFERENCES agents(uuid) ON DELETE CASCADE,
+    data_type   VARCHAR(32) NOT NULL,
+    value       TEXT NOT NULL,
+    context     TEXT,
+    timestamp   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_intel UNIQUE (agent_uuid, data_type, value)
+);
+```
+
+| `data_type` values | Description |
+|---|---|
+| `EMAIL` | Extracted email addresses |
+| `PHONE` | Phone numbers |
+| `CREDIT_CARD` | Credit card numbers (Luhn-validated) |
+| `PASSWORD` | Potential passwords found in keystroke/telemetry data |
+
+**Uniqueness constraint**: `(agent_uuid, data_type, value)` prevents duplicate entries.
+
+**Substring merging**: `logIntelligence()` implements deduplication:
+- If the new value is a substring of an existing value → discard
+- If an existing value is a substring of the new value → update existing to the longer value
+- Otherwise → insert (with unique constraint catching true duplicates)
+
+---
+
+## 3. Query Methods
+
+| Method | Signature | Description |
+|---|---|---|
+| `registerAgent` | `int registerAgent(uuid, ip, hostname, osInfo)` | UPSERT, returns agent id |
+| `logTelemetry` | `bool logTelemetry(uuid, type, data)` | Insert telemetry row |
+| `logKeylog` | `bool logKeylog(uuid, data)` | Insert keylog row (joined via agents table) |
+| `logLoot` | `bool logLoot(uuid, filename, fileType, content)` | Insert binary loot |
+| `logIntelligence` | `bool logIntelligence(uuid, type, value, context)` | Insert with substring dedup |
+| `getIntelligence` | `QList<IntelEntry> getIntelligence(uuid, typeFilter)` | Fetch classified findings |
+| `clearIntelligence` | `bool clearIntelligence(uuid)` | Delete all intel for a UUID |
+| `setAgentOnlineStatus` | `void setAgentOnlineStatus(uuid, online)` | Update `is_online` + `last_seen` |
+| `getAgentProfile` | `AgentProfile getAgentProfile(uuid)` | Fetch single agent row |
+| `getTelemetryHistory` | `QStringList getTelemetryHistory(uuid, type, limit)` | Fetch telemetry rows |
+| `getKeylogHistory` | `QStringList getKeylogHistory(uuid, limit)` | Fetch keylog rows |
+| `getRawKeylogsChronological` | `QString getRawKeylogsChronological(uuid)` | Concatenated chronological keystrokes |
+
+---
+
+## 4. Return Types
+
+```cpp
+struct AgentProfile {
+    QString uuid;
+    QString ip;
+    QString hostname;
+    QString osInfo;
+    QDateTime firstSeen;
+    QDateTime lastSeen;
+    bool isOnline = false;
+};
+
+struct LootEntry {
+    int id = 0;
+    QString agentUuid;
+    QString filename;
+    QString fileType;
+    QByteArray content;
+    QString timestamp;
+};
+
+struct IntelEntry {
+    int id = 0;
+    QString agentUuid;
+    QString dataType;
+    QString value;
+    QString context;
+    QString timestamp;
+};
+```
+
+---
+
+## 5. Online Status Tracking
+
+`setAgentOnlineStatus(uuid, true)` is called from `MainWindow::onAgentConnected` for every new TCP connection from an agent. `setAgentOnlineStatus(uuid, false)` is called only when the **last** TCP connection for that UUID drops (tracked by `m_agentConnectionCount`).
+
+The `AgentCardDialog` reads `isOnline` from the database to display `🟢 ONLINE` or `🔴 OFFLINE`.
+
+---
+
+## 6. Cross-Platform Resilience
+
+- **PostgreSQL (QPSQL)**: Production driver, requires PostgreSQL 16 running locally
+- **SQLite (QSQLITE)**: Automatic fallback when PostgreSQL is unavailable (CI, test environments)
+- **Named placeholders**: Both drivers use `:name` style placeholders. `QPSQL` uses `$1, $2, ...` on the wire via the Qt abstraction layer
+- **Schema parity**: Both databases use identical `CREATE TABLE` syntax (PostgreSQL types like `SERIAL`/`BYTEA` are adapted to `INTEGER PRIMARY KEY AUTOINCREMENT`/`BLOB` for SQLite)

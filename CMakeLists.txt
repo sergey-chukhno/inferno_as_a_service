@@ -49,6 +49,7 @@ add_library(inferno_common STATIC
     common/src/Packet.cpp
     common/src/CryptoContext.cpp
     common/src/TlsTransport.cpp
+    common/src/C2Transport.cpp
 )
 target_include_directories(inferno_common PUBLIC common/include)
 target_link_libraries(inferno_common PUBLIC OpenSSL::Crypto OpenSSL::SSL)
@@ -101,6 +102,7 @@ if(NGHTTP2_FOUND)
     )
     target_include_directories(inferno_server PRIVATE ${NGHTTP2_INCLUDE_DIR})
     target_link_libraries(inferno_server PRIVATE ${NGHTTP2_LIBRARY})
+    target_compile_definitions(inferno_server PRIVATE INFERNO_HAVE_NGHTTP2)
 endif()
 target_link_libraries(inferno_server PRIVATE inferno_common Qt6::Widgets Qt6::Gui Qt6::Core Qt6::Sql)
 if(WIN32)
@@ -128,6 +130,7 @@ if(NGHTTP2_FOUND)
         ${CMAKE_SOURCE_DIR}
         ${NGHTTP2_INCLUDE_DIR}
     )
+    target_compile_definitions(inferno_client PRIVATE INFERNO_HAVE_NGHTTP2)
 endif()
 if(WIN32)
     target_sources(inferno_client PRIVATE
@@ -182,6 +185,15 @@ if(APPLE)
         client/src/MachInjector.cpp
         client/src/ScreenCapture.mm
     )
+    if(NGHTTP2_FOUND)
+        target_sources(inferno_agent_dylib PRIVATE
+            client/src/Http2Client.cpp
+        )
+        target_include_directories(inferno_agent_dylib PRIVATE
+            ${NGHTTP2_INCLUDE_DIR}
+        )
+        target_compile_definitions(inferno_agent_dylib PRIVATE INFERNO_HAVE_NGHTTP2)
+    endif()
     target_include_directories(inferno_agent_dylib PRIVATE client/include)
     target_compile_definitions(inferno_agent_dylib PRIVATE INFERNO_DYLIB)
     target_link_libraries(inferno_agent_dylib PRIVATE inferno_common)

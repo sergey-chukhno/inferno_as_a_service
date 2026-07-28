@@ -8,7 +8,9 @@
 #include <functional>
 #include <memory>
 
+#ifdef INFERNO_HAVE_NGHTTP2
 #include <nghttp2/nghttp2.h>
+#endif
 
 #include "../../../common/include/Transport.hpp"
 
@@ -20,8 +22,13 @@ namespace inferno {
 struct HttpClient {
     int                      id;
     struct ssl_st*           ssl;
+#ifdef INFERNO_HAVE_NGHTTP2
     struct nghttp2_session*  session;
     struct nghttp2_session_callbacks* callbacks;
+#else
+    void*                    session;
+    void*                    callbacks;
+#endif
     int                      fd;
     bool                     handshake_done;
     int32_t                  last_stream_id;
@@ -68,6 +75,7 @@ private:
     void closeClient(std::list<HttpClient>::iterator it);
     std::list<HttpClient>::iterator findClientIt(HttpClient& client);
 
+#ifdef INFERNO_HAVE_NGHTTP2
     static int onFrameRecv(nghttp2_session* session,
                             const nghttp2_frame* frame,
                             void* user_data);
@@ -81,6 +89,7 @@ private:
     static int onBeginHeaders(nghttp2_session* session,
                               const nghttp2_frame* frame,
                               void* user_data);
+#endif
 };
 
 } // namespace inferno

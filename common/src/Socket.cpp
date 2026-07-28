@@ -177,7 +177,6 @@ bool Socket::connectTo(const std::string& ip, uint16_t port, bool expectGreeting
     m_ip = ip;
     m_port = port;
 
-    setReceiveTimeout(10);
     setKeepAlive(30, 10);
 
     if (expectGreeting) {

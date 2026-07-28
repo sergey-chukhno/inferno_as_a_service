@@ -193,8 +193,7 @@ void Http2Server::acceptNewClient() {
     if (!ssl) { SOCKET_CLOSE(fd); return; }
     SSL_set_fd(ssl, fd);
 
-    HttpClient client;
-    std::memset(&client, 0, sizeof(client));
+    HttpClient client = {};
     client.id = m_next_client_id++;
     client.ssl = ssl;
     client.fd = fd;

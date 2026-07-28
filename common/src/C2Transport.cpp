@@ -85,7 +85,7 @@ bool C2Transport::performGreetingExchange() {
     return true;
 }
 
-ssize_t C2Transport::sendPacket(uint16_t opcode, const std::string& payload) {
+int C2Transport::sendPacket(uint16_t opcode, const std::string& payload) {
     if (!m_transport || !m_transport->isConnected()) return -1;
 
     std::vector<uint8_t> data;
@@ -101,7 +101,7 @@ ssize_t C2Transport::sendPacket(uint16_t opcode, const std::string& payload) {
 
     int sent = m_transport->send(data.data(), data.size());
     if (sent < 0) return -1;
-    return static_cast<ssize_t>(sent);
+    return sent;
 }
 
 std::optional<Packet> C2Transport::receivePacket(std::vector<uint8_t>& buffer) {

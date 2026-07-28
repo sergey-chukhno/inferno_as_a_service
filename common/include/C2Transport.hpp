@@ -27,7 +27,7 @@ public:
     bool isConnected() const;
 
     // Malleable C2 packet I/O
-    ssize_t sendPacket(uint16_t opcode, const std::string& payload);
+    int sendPacket(uint16_t opcode, const std::string& payload);
     std::optional<Packet> receivePacket(std::vector<uint8_t>& buffer);
 
     // Raw I/O for greeting exchange

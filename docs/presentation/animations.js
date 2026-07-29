@@ -171,6 +171,18 @@ export function animateSlide(slide) {
   if (typeof lucide !== 'undefined' && lucide.createIcons) {
     try { lucide.createIcons(); } catch (e) {}
   }
+
+  // Animation de déchiffrement bytecode pour les éléments avec [data-scramble-text]
+  const scrambles = slide.querySelectorAll('.bytecode-scramble');
+  scrambles.forEach((el, index) => {
+    const finalTxt = el.getAttribute('data-scramble-text');
+    if (finalTxt) {
+      setTimeout(() => {
+        scrambleText(el, finalTxt, 1100);
+        playCyberClick();
+      }, index * 160);
+    }
+  });
 }
 
 // Controlleur de la Séquence Cinématique à 3 Scènes

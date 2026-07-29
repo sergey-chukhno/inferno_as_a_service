@@ -204,40 +204,163 @@
 </section>
 
 <!-- ═══════════ DIAPOSITIVE 2 : PRÉSENTATION DU PROJET ═══════════ -->
-<section data-background="#020403">
-<div class="relative z-10">
-<h2>Présentation du Projet</h2>
-<div class="glass-panel">
-<p class="text-[#99bb9e] text-xs mb-3 font-mono">Inferno est un framework C2 distribué doté d'une interface graphique Qt, d'agents multiplateformes, d'un protocole binaire malléable et de plusieurs couches de transport.</p>
-<div class="grid-2">
-<div>
-<h3><i data-lucide="target" class="w-4 h-4 text-primary inline mr-1"></i> Objectifs Principaux</h3>
-<ul><li>Gestion centralisée des agents distants via le serveur C2</li><li>Protocole binaire furtif avec chiffrement AES-256-GCM</li><li>Persistance multiplateforme et mouvement latéral</li><li>Extraction d'intelligence en temps réel depuis la télémétrie de frappe</li></ul>
-</div>
-<div>
-<h3><i data-lucide="cpu" class="w-4 h-4 text-primary inline mr-1"></i> Capacités Clés</h3>
-<ul><li>Exécution d'instructions à distance (sortie fractionnée par blocs de 4096 octets)</li><li>Identification persistante de l'agent par empreinte matérielle</li><li>Enregistreur de frappes natif du système (CGEventTap / WH_KEYBOARD_LL / evdev)</li><li>Injection macOS DYLD_INSERT avec manipulation de signatures de code</li><li>Propagation par mouvement latéral SSH/SMB</li><li>Persistance PostgreSQL 16 avec basculement SQLite</li></ul>
-</div>
-</div>
-<div class="cyber-divider mt-2"></div>
-<div class="flex flex-wrap gap-2 justify-center mt-2">
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> C++17</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> Qt6</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> OpenSSL 3</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> nghttp2</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> PostgreSQL</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> CMake</span>
-<span class="badge badge-complete"><i data-lucide="check" class="w-3 h-3"></i> Catch2</span>
-</div>
-</div>
+<section data-background="#020403" class="slide-overview">
+<div class="relative z-10 max-w-5xl mx-auto">
+  
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+      <i data-lucide="shield" class="w-7 h-7 text-primary animate-pulse"></i> Présentation du Projet
+    </h2>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1 rounded bg-[rgba(0,255,65,0.08)]">
+      // OVERVIEW :: C2_FRAMEWORK
+    </span>
+  </div>
+
+  <div class="glass-panel p-5 border border-[rgba(0,255,65,0.35)] shadow-[0_0_25px_rgba(0,255,65,0.15)]">
+    
+    <!-- Phrase Descriptive Courte avec Police 18px (text-lg) -->
+    <p class="text-white/95 text-base md:text-lg mb-4 font-mono leading-relaxed bg-[rgba(0,20,10,0.75)] p-3.5 rounded border-l-4 border-primary shadow-[0_0_15px_rgba(0,255,65,0.1)]">
+      Inferno est un framework C2 distribué hautement furtif (GUI Qt6 / C++17) s'appuyant sur <span class="text-primary font-bold">2 couches de transport dédiées</span>.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      
+      <!-- Colonne 1: Objectifs Principaux (Animation Déchiffrement Bytecode) -->
+      <div class="glass-panel p-4 md:p-5 border border-[rgba(0,255,65,0.35)] bg-[rgba(6,15,9,0.85)] flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm md:text-base font-mono text-primary font-bold mb-3 flex items-center gap-2 border-b border-[rgba(0,255,65,0.25)] pb-2">
+            <i data-lucide="binary" class="w-5 h-5 text-primary animate-pulse"></i> 
+            Objectifs Principaux // DÉCHIFFREMENT
+          </h3>
+
+          <ul class="space-y-2.5 text-xs md:text-sm font-mono text-white leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">01.</span>
+              <span class="bytecode-scramble" data-scramble-text="Gestion centralisée des agents distants via serveur GUI Qt6">0x7F 0x3A 0x8E 0x12 0x90 0xBC 0x44</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">02.</span>
+              <span class="bytecode-scramble" data-scramble-text="Protocole binaire évolutif & malléable (XOR 10B & AES-256-GCM)">0x9A 0xEE 0x31 0x07 0xD4 0x88 0x11</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">03.</span>
+              <span class="bytecode-scramble" data-scramble-text="Multiplexage réseau non-bloquant (TCP select & HTTP/2 nghttp2)">0x12 0x9B 0x77 0xC0 0xFE 0x33 0xAA</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">04.</span>
+              <span class="bytecode-scramble" data-scramble-text="Persistance & Forensic automatisé PostgreSQL 16 (UUID & Loot)">0x55 0xA1 0x8C 0x3E 0xD9 0x02 0x77</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">05.</span>
+              <span class="bytecode-scramble" data-scramble-text="Extraction d'intelligence en temps réel (Regex, Luhn & Backspace)">0x33 0xBB 0x12 0xF4 0x88 0xC2 0x09</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sm font-bold text-primary shrink-0 mt-0.5">06.</span>
+              <span class="bytecode-scramble" data-scramble-text="Persistance multiplateforme & mouvement latéral SSH/SMB">0xAA 0x90 0x11 0xE5 0x44 0x77 0x88</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-3 pt-2 border-t border-[rgba(0,255,65,0.15)] flex justify-between items-center text-[11px] font-mono text-[#55775c]">
+          <span>STATUS: BYTECODE_DECRYPTED</span>
+          <span class="text-primary font-bold">100% VERIFIED</span>
+        </div>
+      </div>
+
+      <!-- Colonne 2: Capacités Clés (Avec Windows/macOS Injection & Screen/Camera Capture) -->
+      <div class="glass-panel p-4 md:p-5 border border-[rgba(0,229,255,0.35)] bg-[rgba(4,12,18,0.85)] flex flex-col justify-between">
+        <div>
+          <!-- Badge Header avec Image Crâne Branding -->
+          <div class="flex items-center justify-between mb-3 border-b border-[rgba(0,229,255,0.25)] pb-2">
+            <h3 class="text-sm md:text-base font-mono text-accent font-bold flex items-center gap-2">
+              <i data-lucide="cpu" class="w-5 h-5 text-accent animate-pulse"></i> 
+              Capacités Clés du Système
+            </h3>
+            <img src="branding_skull.png" alt="Crâne Inferno C2" class="w-12 h-12 object-contain filter drop-shadow-[0_0_12px_rgba(0,229,255,0.85)] hover:scale-110 transition duration-300 animate-pulse">
+          </div>
+
+          <ul class="space-y-2 text-xs md:text-sm font-mono text-white leading-relaxed">
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(0,229,255,0.18)] flex items-center justify-center text-accent shrink-0 border border-[rgba(0,229,255,0.4)] shadow-[0_0_10px_rgba(0,229,255,0.2)]">
+                <i data-lucide="terminal" class="w-4 h-4 text-accent animate-pulse"></i>
+              </div>
+              <span>Exécution shell distante fractionnée (4096B)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(0,229,255,0.18)] flex items-center justify-center text-accent shrink-0 border border-[rgba(0,229,255,0.4)] shadow-[0_0_10px_rgba(0,229,255,0.2)]">
+                <i data-lucide="fingerprint" class="w-4 h-4 text-accent animate-icon-pulse"></i>
+              </div>
+              <span>Identification d'agent par empreinte UUID matérielle</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(0,229,255,0.18)] flex items-center justify-center text-accent shrink-0 border border-[rgba(0,229,255,0.4)] shadow-[0_0_10px_rgba(0,229,255,0.2)]">
+                <i data-lucide="keyboard" class="w-4 h-4 text-accent animate-pulse"></i>
+              </div>
+              <span>Keylogger OS natif (CGEventTap/WH_KBD/evdev)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(255,42,42,0.18)] flex items-center justify-center text-error shrink-0 border border-[rgba(255,42,42,0.4)] shadow-[0_0_10px_rgba(255,42,42,0.2)]">
+                <i data-lucide="syringe" class="w-4 h-4 text-error animate-pulse"></i>
+              </div>
+              <span>Injection multiplateforme (macOS DYLD_INSERT &amp; Windows DLL/PE)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(0,229,255,0.18)] flex items-center justify-center text-accent shrink-0 border border-[rgba(0,229,255,0.4)] shadow-[0_0_10px_rgba(0,229,255,0.2)]">
+                <i data-lucide="camera" class="w-4 h-4 text-accent animate-pulse"></i>
+              </div>
+              <span>Captures d'écran (CGDisplay/GDI) &amp; flux vidéo caméra (JPEG Loot)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(255,183,0,0.18)] flex items-center justify-center text-warn shrink-0 border border-[rgba(255,183,0,0.4)] shadow-[0_0_10px_rgba(255,183,0,0.2)]">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-warn animate-pulse"></i>
+              </div>
+              <span>Packer PE Windows LZ4+XOR &amp; callbacks TLS anti-debug (PEB/rdtsc)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(255,183,0,0.18)] flex items-center justify-center text-warn shrink-0 border border-[rgba(255,183,0,0.4)] shadow-[0_0_10px_rgba(255,183,0,0.2)]">
+                <i data-lucide="share-2" class="w-4 h-4 text-warn animate-spin-slow"></i>
+              </div>
+              <span>Propagation autonome par mouvement latéral SSH/SMB</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-[rgba(0,255,65,0.18)] flex items-center justify-center text-primary shrink-0 border border-[rgba(0,255,65,0.4)] shadow-[0_0_10px_rgba(0,255,65,0.2)]">
+                <i data-lucide="database" class="w-4 h-4 text-primary animate-pulse"></i>
+              </div>
+              <span>Persistance PostgreSQL 16 &amp; exfiltration binaire Loot (BYTEA)</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-3 pt-2 border-t border-[rgba(0,229,255,0.15)] flex justify-between items-center text-[11px] font-mono text-[#55775c]">
+          <span>ENG.LEVEL: CIRCLES_1_TO_9</span>
+          <span class="text-accent font-bold">C++17 HARDENED</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </div>
 </section>
 
 <!-- ═══════════ DIAPOSITIVE 3 : ARCHITECTURE DES COMPOSANTS ═══════════ -->
 <section data-background="#020403">
-<div class="relative z-10">
-<h2>Architecture des Composants</h2>
-<div class="glass-panel">
+<div class="relative z-10 max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+      <i data-lucide="layers" class="w-7 h-7 text-primary animate-pulse"></i> Architecture des Composants
+    </h2>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1 rounded bg-[rgba(0,255,65,0.08)]">
+      // SYSTEM_DESIGN :: HARDENED
+    </span>
+  </div>
+
+  <div class="glass-panel p-5 border border-[rgba(0,255,65,0.35)] shadow-[0_0_25px_rgba(0,255,65,0.15)]">
+    
+    <!-- Paragraphe détaillé transféré depuis la Slide 2 -->
+    <p class="text-white/90 text-sm md:text-base mb-4 font-mono leading-relaxed bg-[rgba(0,20,10,0.75)] p-3.5 rounded border-l-4 border-primary shadow-[0_0_15px_rgba(0,255,65,0.1)]">
+      <span class="text-primary font-bold">// ARCHITECTURE C2 ::</span> Inferno s'appuie sur <span class="text-accent font-bold">2 couches de transport dédiées</span> (<span class="text-white font-bold">Sockets TCP bruts POSIX/Win32</span> à multiplexage <code class="text-primary">select()</code> et <span class="text-white font-bold">Client HTTP/2</span> via <code class="text-accent">nghttp2</code>). Le système intègre des <span class="text-warn font-bold">mesures d'évasion avancées</span> : protocole binaire malléable (en-têtes 10B masqués XOR VAR_0–2 sans signature fixe, chiffrement <code class="text-primary">AES-256-GCM</code>), packer PE (chiffrement LZ4+XOR avec callbacks TLS et détection d'anti-débogage PEB/rdtsc), injection macOS <code class="text-error">DYLD_INSERT_LIBRARIES</code> et jitter d'exécution aléatoire (5 à 15s).
+    </p>
+
 <table>
 <tr><th>Composant</th><th>Dossier</th><th>Description</th></tr>
 <tr><td class="font-mono text-primary font-bold">Bibliothèque commune</td><td class="font-mono">common/</td><td>Réseau, sérialisation de paquets, CryptoContext, ITransport</td></tr>

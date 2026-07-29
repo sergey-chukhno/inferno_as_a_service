@@ -470,4 +470,23 @@ ul li::before {
   35%, 100% { top: 100%; }
 }
 
+/* ═════════ Micro Cyber Icon Animations ═════════ */
+@keyframes icon-spin-slow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes icon-pulse-scale {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--accent)); }
+  50% { transform: scale(1.15); filter: drop-shadow(0 0 10px var(--accent)); }
+}
+
+.animate-spin-slow {
+  animation: icon-spin-slow 10s linear infinite;
+}
+
+.animate-icon-pulse {
+  animation: icon-pulse-scale 2.2s ease-in-out infinite;
+}
+
 

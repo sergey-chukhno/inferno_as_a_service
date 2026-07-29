@@ -1,0 +1,412 @@
+/* ═══════════════════════════════════════════════════════════════
+   Inferno-as-a-Service — Modern Sci-Fi Cyber Aesthetic System
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --primary: #00ff41;
+  --primary-glow: rgba(0, 255, 65, 0.45);
+  --accent: #00e5ff;
+  --accent-glow: rgba(0, 229, 255, 0.35);
+  --warn: #ffb700;
+  --error: #ff2a2a;
+  --bg: #020403;
+  --card-bg: rgba(6, 15, 9, 0.78);
+  --border: rgba(0, 255, 65, 0.25);
+  --border-strong: rgba(0, 255, 65, 0.55);
+}
+
+body, html {
+  background-color: var(--bg) !important;
+  color: #e0f2e3;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ═════════ HTML5 Canvas Matrix Rain ═════════ */
+#matrix-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.38;
+}
+
+/* ═════════ Cyber HUD Toolbar ═════════ */
+#cyber-toolbar {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(2, 6, 3, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+}
+
+.cyber-btn {
+  background: rgba(0, 255, 65, 0.06);
+  border: 1px solid var(--border);
+  color: #99bb9e;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.cyber-btn:hover, .cyber-btn.active {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(0, 255, 65, 0.18);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+  animation: pulse-dot 1.8s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* ═════════ Reveal.js Overrides & Glassmorphism ═════════ */
+.reveal {
+  position: relative;
+  z-index: 10;
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: 'Orbitron', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.reveal h1 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  text-shadow: 0 0 25px var(--primary-glow);
+  background: linear-gradient(135deg, #ffffff 0%, #00ff41 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.reveal h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  text-shadow: 0 0 12px var(--primary-glow);
+}
+
+.reveal h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+/* Glass Panels */
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65), inset 0 0 1px 1px rgba(0, 255, 65, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 12px 40px 0 rgba(0, 255, 65, 0.2), inset 0 0 2px 1px rgba(0, 255, 65, 0.3);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--primary);
+}
+
+.badge-complete {
+  border-color: rgba(0, 255, 65, 0.4);
+  background: rgba(0, 255, 65, 0.12);
+  color: var(--primary);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+}
+
+/* Code Blocks */
+.code-block {
+  background: #010603;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.code-header {
+  background: rgba(0, 20, 10, 0.8);
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.code-body {
+  padding: 12px;
+  overflow-x: auto;
+  color: #d0edd5;
+}
+
+.code-body .kw { color: #00e5ff; font-weight: 600; }
+.code-body .fn { color: #00ff41; }
+.code-body .tp { color: #ffb700; }
+.code-body .num { color: #ff7b00; }
+.code-body .cm { color: #55775c; font-style: italic; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+th {
+  background: rgba(0, 255, 65, 0.1);
+  color: var(--primary);
+  font-family: 'Share Tech Mono', monospace;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: #c5e3ca;
+}
+
+tr:hover td {
+  background: rgba(0, 255, 65, 0.05);
+}
+
+/* Lists */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ul li {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+ul li::before {
+  content: "▹";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* Stat Cards */
+.stat-card {
+  background: rgba(4, 12, 7, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #88bb92;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Terminal Component */
+.terminal {
+  background: #010503;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 0 25px rgba(0, 255, 65, 0.15);
+  overflow: hidden;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.terminal-bar {
+  background: rgba(0, 15, 8, 0.9);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.terminal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.terminal-body {
+  padding: 10px 12px;
+  color: #00ff41;
+  line-height: 1.6;
+}
+
+.terminal-body .prompt { color: #00ff41; font-weight: 700; text-shadow: 0 0 5px var(--primary-glow); }
+.terminal-body .output { color: #88bb92; }
+.terminal-body .highlight { color: #ffffff; text-shadow: 0 0 8px var(--primary-glow); }
+.terminal-cursor::after {
+  content: '▋';
+  color: var(--primary);
+  animation: blink 0.8s step-end infinite;
+  text-shadow: 0 0 8px var(--primary);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ═════════ 60FPS Hardware-Accelerated Dual Hand Finger Striking ═════════ */
+.workstation-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none !important;
+}
+
+.finger-tip-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes dualHandFingerStrike {
+  0%, 100% { transform: translateY(0); opacity: 0.15; }
+  35% { transform: translateY(3.5px); opacity: 1; filter: brightness(1.25); }
+}
+
+/* Left Hand Fingers */
+.left-finger-index {
+  clip-path: circle(13px at 45.2% 72.8%);
+  animation: dualHandFingerStrike 0.22s ease-in-out infinite 0.05s;
+}
+
+.left-finger-middle {
+  clip-path: circle(13px at 47.4% 71.2%);
+  animation: dualHandFingerStrike 0.19s ease-in-out infinite 0.12s;
+}
+
+.left-finger-ring {
+  clip-path: circle(13px at 49.2% 72.2%);
+  animation: dualHandFingerStrike 0.25s ease-in-out infinite 0.02s;
+}
+
+/* Right Hand Fingers */
+.right-finger-index {
+  clip-path: circle(13px at 53.8% 72.8%);
+  animation: dualHandFingerStrike 0.21s ease-in-out infinite 0.08s;
+}
+
+.right-finger-middle {
+  clip-path: circle(13px at 56.2% 71.2%);
+  animation: dualHandFingerStrike 0.18s ease-in-out infinite 0.15s;
+}
+
+.right-finger-ring {
+  clip-path: circle(13px at 58.4% 72.2%);
+  animation: dualHandFingerStrike 0.24s ease-in-out infinite 0.01s;
+}
+
+/* Cyber Divider */
+.cyber-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  margin: 12px 0;
+}
+
+/* Glitch & Reveal Flash */
+@keyframes glitchFlash {
+  0% { filter: contrast(1) brightness(1); transform: scale(1); }
+  15% { filter: contrast(2) brightness(1.8) hue-rotate(90deg); transform: scale(1.02) skewX(2deg); }
+  30% { filter: contrast(1.2) brightness(0.7); transform: scale(0.98) skewX(-2deg); }
+  45% { filter: contrast(2.5) brightness(2) hue-rotate(180deg); transform: scale(1.01); }
+  100% { filter: contrast(1) brightness(1); transform: scale(1); }
+}
+
+.glitch-flash {
+  animation: glitchFlash 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Platform Badges */
+.platform-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.platform-mac { background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); }
+.platform-linux { background: rgba(255, 183, 0, 0.15); color: #ffb700; border: 1px solid rgba(255, 183, 0, 0.4); }
+.platform-win { background: rgba(0, 255, 65, 0.15); color: #00ff41; border: 1px solid rgba(0, 255, 65, 0.4); }

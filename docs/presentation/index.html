@@ -804,51 +804,176 @@ assert(MachInjector::verifyTCCPerms(appPath));</code></pre>
 </div>
 </section>
 
-<!-- ═══════════ DIAPOSITIVE 6 : PROTOCOLE C2 MALLÉABLE ═══════════ -->
-<section data-background="#020403">
-<div class="relative z-10">
-<h2>Protocole C2 Malléable</h2>
-<div class="grid-2">
-<div class="glass-panel">
-<h3><i data-lucide="file-code" class="w-4 h-4 text-primary inline mr-1"></i> Variantes de Structure</h3>
-<div class="mermaid-box hover-zoom">
-<div class="mermaid">
-flowchart LR
-  subgraph L["Hérité"]
-    L1[magic 0xDEADBEEF] --> L2[opcode:2] --> L3[taille:4] --> L4[AES-GCM]
-  end
-  subgraph M["Malléable"]
-    M1[Masque XOR 10B] --> M2[3 variantes] --> M3[mask[0]%3] --> M4[Confirmation GCM]
-  end
-</div>
-</div>
-<table class="mt-2">
-<tr><th>Variante</th><th>Structure</th></tr>
-<tr><td>VAR_0</td><td class="font-mono text-xs text-[#99bb9e]">[taille(4)] [opcode(2)] [réservé(4)]</td></tr>
-<tr><td>VAR_1</td><td class="font-mono text-xs text-[#99bb9e]">[opcode(2)] [réservé(2)] [taille_haut(2)] [taille_bas(2)]</td></tr>
-<tr><td>VAR_2</td><td class="font-mono text-xs text-[#99bb9e]">[res(1)] [taille_haut(2)] [opcode(2)] [taille_bas(2)] [res(3)]</td></tr>
-</table>
-</div>
-<div class="glass-panel">
-<h3><i data-lucide="key" class="w-4 h-4 text-primary inline mr-1"></i> Détails du Chiffrement</h3>
-<div class="code-block hover-zoom">
-<div class="code-header"><span class="text-[#99bb9e] text-xs font-mono">common/include/Packet.hpp</span></div>
-<div class="code-body">
-<span class="kw">struct</span> <span class="tp">PacketHeader</span> { <span class="cm">// empaqueté, 10B</span><br/>
-&nbsp;&nbsp;uint32_t magic;        <span class="cm">// 0xDEADBEEF legacy</span><br/>
-&nbsp;&nbsp;uint16_t opcode;        <span class="cm">// masqué par XOR</span><br/>
-&nbsp;&nbsp;uint32_t payload_size;  <span class="cm">// masqué par XOR</span><br/>
-};<br/><br/>
-<span class="kw">static constexpr</span> size_t <span class="fn">MAX_PLAINTEXT_SIZE</span> = <span class="num">10</span> * <span class="num">1024</span> * <span class="num">1024</span>;
-</div>
-</div>
-<ul class="mt-2">
-<li>Masque : HMAC-SHA256(session_key, counter)[:10]</li>
-<li>AES-256-GCM : IV de 12 octets, tag de 16 octets, opcode comme AAD</li>
-<li>Zéro octets magiques de signature sur le réseau</li>
-</ul>
-</div>
-</div>
+<!-- ═══════════ DIAPOSITIVE 6 : CERCLE 1 — LES LIMBES (SOCKET & TRANSPORT) ═══════════ -->
+<section data-background="#020403" class="slide-architecture">
+<div class="relative z-10 max-w-6xl mx-auto text-left font-mono space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
+  
+  <!-- En-tête de Diapositive : Image Agrandie & Visible à côté du Titre -->
+  <div class="flex items-center justify-between border-b border-[rgba(0,255,65,0.35)] pb-2.5 gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Vignette d'image VRAIMENT GRANDE et bien visible (112px / 128px) -->
+      <div class="w-28 h-28 md:w-32 md:h-32 rounded-full border-2 border-primary overflow-hidden shrink-0 shadow-[0_0_40px_#00ff41]">
+        <img src="circle1.png" alt="1er Cercle Les Limbes" class="w-full h-full object-cover">
+      </div>
+      <div>
+        <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+          <i data-lucide="network" class="w-7 h-7 text-primary animate-pulse"></i> 1er Cercle — Les Limbes (Sockets Async &amp; Transport)
+        </h2>
+        <p class="text-xs md:text-sm font-mono text-[#a0cfa6]">Architecture Réseau de Base Dante's Inferno (Basé sur <span class="text-accent">AUDIT_CYCLES.md</span>)</p>
+      </div>
+    </div>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1.5 rounded bg-[rgba(0,255,65,0.08)] hidden md:inline-block">
+      // CIRCLE_1 :: LIMBO_SOCKET_RAII
+    </span>
+  </div>
+
+  <!-- 1. TOUTE PREMIÈRE PLACE (TOP) : OBJECTIF CENTRAL DU CERCLE 1 (CARD GÉANTE & GRAND TEXTE) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,229,255,0.5)] bg-[rgba(2,14,20,0.95)] rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.25)]">
+    <h3 class="text-base md:text-lg font-bold text-accent mb-2 flex items-center gap-2 uppercase tracking-wider border-b border-[rgba(0,229,255,0.3)] pb-1.5">
+      <i data-lucide="target" class="w-5 h-5 text-accent animate-pulse"></i> Objectif Central du Cercle 1
+    </h3>
+    <p class="text-sm md:text-base text-[#c6f6cb] leading-relaxed font-sans font-medium">
+      Encapsuler l'ensemble des syscalls réseau POSIX (<code class="text-primary font-mono">socket</code>, <code class="text-primary font-mono">connect</code>, <code class="text-primary font-mono">select</code>) et Winsock (<code class="text-accent font-mono">SOCKET</code>) au sein d'une classe <code class="text-primary font-mono font-bold">Socket.cpp</code> C++17 à gestion de mémoire <strong class="text-white">RAII stricte</strong>, sans aucun <code class="text-warn font-mono">thread/fork</code> sur le multiplexage non-bloquant.
+    </p>
+  </div>
+
+  <!-- 2. DEUXIÈME PLACE : HERO SCHÉMA DE MULTIPLEXAGE SELECT() (GRAND & LISIBLE) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,255,65,0.5)] bg-[rgba(2,10,5,0.95)] rounded-2xl shadow-[0_0_35px_rgba(0,255,65,0.25)]">
+    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center gap-2 uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+      <i data-lucide="cpu" class="w-5 h-5 text-primary animate-pulse"></i> Schéma de Fonctionnement Réseau : Multiplexage Non-Bloquant select()
+    </h3>
+    
+    <!-- Étape par Étape du Schéma Réseau avec Grand Texte Lisible -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-center font-mono mt-3">
+      
+      <div class="p-3.5 rounded-xl bg-[rgba(0,255,65,0.12)] border-2 border-[rgba(0,255,65,0.45)] shadow-[0_0_15px_rgba(0,255,65,0.2)]">
+        <i data-lucide="users" class="w-6 h-6 text-primary mx-auto mb-1.5"></i>
+        <div class="font-bold text-white text-xs md:text-sm mb-1">1. Connexions Clients Multiples</div>
+        <p class="text-[11px] text-[#b0e2b6] leading-tight">
+          Agents macOS, Windows &amp; Linux connectés en simultané sur le port TCP <code class="text-primary font-bold">fd</code> non-bloquant.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[rgba(0,229,255,0.12)] border-2 border-[rgba(0,229,255,0.45)] shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+        <i data-lucide="refresh-cw" class="w-6 h-6 text-accent mx-auto mb-1.5 animate-spin"></i>
+        <div class="font-bold text-accent text-xs md:text-sm mb-1">2. Worker Event Loop select()</div>
+        <p class="text-[11px] text-[#a0e2f5] leading-tight">
+          Boucle d'écoute <code class="text-accent font-bold">select(max_fd + 1, &amp;read_fds)</code> surveillant les sockets sans aucun thread ni fork.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[rgba(255,183,0,0.12)] border-2 border-[rgba(255,183,0,0.45)] shadow-[0_0_15px_rgba(255,183,0,0.2)]">
+        <i data-lucide="shield-check" class="w-6 h-6 text-warn mx-auto mb-1.5"></i>
+        <div class="font-bold text-warn text-xs md:text-sm mb-1">3. Dispatch &amp; Session HMAC</div>
+        <p class="text-[11px] text-[#f5e6a0] leading-tight">
+          Transmission vers <code class="text-warn font-bold">C2Transport</code> avec dérivation de clé HMAC-SHA256 &amp; chiffrement AES-GCM.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TROISIÈME PLACE : CARD LISTE DES ÉLÉMENTS LIVRÉS (GRANDE & EN POSITION CENTRALE) -->
+  <div class="max-w-5xl mx-auto w-full">
+    <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
+      <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Éléments Livrés de l'Architecture Réseau (~500 LOC)</span>
+        <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-primary font-bold">Socket.cpp</code> : RAII POSIX &amp; Winsock2 (zero memory leak)</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,229,255,0.06)] border border-[rgba(0,229,255,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-accent shrink-0"></i> <span><code class="text-accent font-bold">ITransport</code> : Interface abstraite TCP &amp; HTTP/2</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(255,183,0,0.06)] border border-[rgba(255,183,0,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-warn shrink-0"></i> <span><code class="text-warn font-bold">C2Transport</code> : Handshake greeting 64B &amp; HMAC session key</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(168,85,247,0.06)] border border-[rgba(168,85,247,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span><code class="text-purple-400 font-bold">CryptoContext</code> : Engine AES-256-GCM Singleton</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)] col-span-1 md:col-span-2"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-[#a0cfa6] font-bold">TCP KeepAlive</code> : Sondes automatiques configurables 30s idle / 10s interval</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUATRIÈME PLACE : SNIPPETS COMPACTS (Gauche) + PREUVES DE TESTS (Droite) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    
+    <!-- Code Snippets Complete & Compacts avec Scroll Interne -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,229,255,0.35)] bg-[rgba(2,10,16,0.9)] rounded-xl">
+      <h3 class="text-xs font-bold text-accent mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,229,255,0.2)] pb-1">
+        <span><i data-lucide="code-2" class="w-3.5 h-3.5 text-accent inline mr-1"></i> Déclaration Complète Class Socket &amp; Implementation</span>
+        <span class="text-[9.5px] text-[#a0cfa6]">common/include/Socket.hpp</span>
+      </h3>
+
+      <div class="space-y-1.5 max-h-[140px] overflow-auto custom-scrollbar pr-1">
+        <!-- Full Class Declaration -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-accent mb-1">Déclaration Complète de la Classe (RAII &amp; ITransport)</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>class Socket : public ITransport {
+private:
+    socket_t    m_socket_fd;
+    std::string m_ip; uint16_t m_port;
+    uint8_t     m_session_key[16]{};
+public:
+    Socket(); ~Socket();
+    Socket(const Socket&amp;) = delete;            // Non-copiable
+    Socket&amp; operator=(const Socket&amp;) = delete;
+    Socket(Socket&amp;&amp; other) noexcept;            // RAII Move Constructor
+    Socket&amp; operator=(Socket&amp;&amp; other) noexcept;
+
+    bool connect(const std::string&amp; h, uint16_t p) override;
+    bool bindNode(const std::string&amp; ip, uint16_t p);
+    bool listen(int backlog = SOMAXCONN);
+    std::optional&lt;Socket&gt; acceptNode();
+    bool setKeepAlive(unsigned idle, unsigned intvl);
+    void close() noexcept;
+};</code></pre>
+        </div>
+
+        <!-- Implementation move constructor & close -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-primary mb-1">Implémentation RAII Move &amp; Close (`Socket.cpp`)</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>Socket::Socket(Socket&amp;&amp; o) noexcept
+  : m_socket_fd(std::exchange(o.m_socket_fd, INVALID_SOCKET)),
+    m_ip(std::move(o.m_ip)), m_port(o.m_port) {}
+
+void Socket::close() noexcept {
+  if (m_socket_fd != INVALID_SOCKET) {
+#ifdef _WIN32
+    ::closesocket(m_socket_fd);
+#else
+    ::close(m_socket_fd);
+#endif
+    m_socket_fd = INVALID_SOCKET;
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preuves de Tests Audités (5 Suites Validées) -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,255,65,0.35)] bg-[rgba(4,12,7,0.85)] rounded-xl flex flex-col justify-between">
+      <h3 class="text-xs font-bold text-primary mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.2)] pb-1">
+        <span><i data-lucide="shield-check" class="w-3.5 h-3.5 text-primary inline mr-1"></i> Preuves de Tests Audités</span>
+        <span class="text-primary font-bold text-[10px]">ALL PASS ✓</span>
+      </h3>
+
+      <div class="grid grid-cols-2 gap-1.5 text-[9.5px]">
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">1. test_socket_creation</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">2. test_end_to_end_conn</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,229,255,0.08)] border border-[rgba(0,229,255,0.25)] text-white">
+          <span class="text-accent font-bold">3. test_socket_malleable</span> <span class="text-accent font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(255,183,0,0.08)] border border-[rgba(255,183,0,0.25)] text-white">
+          <span class="text-warn font-bold">4. test_greeting_exchange</span> <span class="text-warn font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(168,85,247,0.08)] border border-[rgba(168,85,247,0.25)] text-white col-span-2 text-center">
+          <span class="text-purple-400 font-bold">5. test_keepalive_probes (30s idle / 10s probe)</span> <span class="text-purple-400 font-bold">✓ PASS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
 </div>
 </section>
 

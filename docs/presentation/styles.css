@@ -489,4 +489,54 @@ ul li::before {
   animation: icon-pulse-scale 2.2s ease-in-out infinite;
 }
 
+/* ═════════ Custom Scrollbar for Mermaid & Code Containers ═════════ */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(2, 5, 3, 0.85);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.35);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 255, 65, 0.5);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.75);
+}
+
+/* ═════════ Enable Vertical Scroll for Slide 3 & Enlarge Mermaid Text ═════════ */
+.reveal .slides section.slide-architecture,
+.reveal .slides section.slide-overview {
+  overflow-y: auto !important;
+  max-height: 88vh !important;
+  padding: 15px 10px 60px 10px !important;
+}
+
+.mermaid svg {
+  font-size: 20px !important;
+  max-width: none !important;
+}
+
+.mermaid svg text,
+.mermaid svg .nodeLabel,
+.mermaid svg .edgeLabel,
+.mermaid svg .cluster-title,
+.mermaid svg span {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  fill: #ffffff !important;
+  color: #ffffff !important;
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+.mermaid svg .edgeLabel text,
+.mermaid svg .edgeLabel span {
+  font-size: 16px !important;
+  fill: #00e5ff !important;
+  color: #00e5ff !important;
+}
+
 

@@ -43,39 +43,80 @@ if (typeof mermaid !== 'undefined') {
       themeVariables: {
         primaryColor: '#00ff41',
         primaryTextColor: '#ffffff',
-        primaryBorderColor: 'rgba(0, 255, 65, 0.4)',
+        primaryBorderColor: 'rgba(0, 255, 65, 0.6)',
         lineColor: '#00ff41',
         secondaryColor: '#060f09',
         tertiaryColor: '#040906',
         mainBkg: '#040906',
-        nodeBorder: 'rgba(0, 255, 65, 0.3)',
+        nodeBorder: 'rgba(0, 255, 65, 0.5)',
         clusterBkg: '#020503',
-        clusterBorder: 'rgba(0, 255, 65, 0.2)',
+        clusterBorder: 'rgba(0, 255, 65, 0.3)',
         fontFamily: '"Share Tech Mono", monospace',
-        fontSize: '11px',
+        fontSize: '22px',
         edgeLabelBackground: '#060f09',
         nodeTextColor: '#ffffff',
         titleColor: '#00ff41',
-        actorBorder: 'rgba(0, 255, 65, 0.3)',
+        actorBorder: 'rgba(0, 255, 65, 0.5)',
         actorBkg: '#060f09',
         signalColor: '#00ff41',
         signalTextColor: '#ffffff',
         labelBoxBkgColor: '#060f09',
-        labelBoxBorderColor: 'rgba(0, 255, 65, 0.3)',
+        labelBoxBorderColor: 'rgba(0, 255, 65, 0.5)',
         labelTextColor: '#ffffff',
         loopTextColor: '#ffffff',
         activationBorderColor: '#00ff41',
         activationBkgColor: '#060f09',
         sequenceNumberColor: '#00ff41'
       },
-      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis', padding: 8 },
-      sequence: { useMaxWidth: true, showSequenceNumbers: false, actorFontSize: 11, messageFontSize: 10 },
-      pie: { useMaxWidth: true, showData: true, textPosition: 0.5 }
+      flowchart: { useMaxWidth: false, htmlLabels: false, curve: 'basis', padding: 25 },
+      sequence: { useMaxWidth: false, showSequenceNumbers: false, actorFontSize: 20, messageFontSize: 18 }
     });
   } catch (e) {
     console.warn('Mermaid init warning:', e);
   }
 }
+
+// ═══════════════════════════════════════════════════════════════
+// Mermaid New Tab Export Helper (Blob URL Anchor Click)
+// ═══════════════════════════════════════════════════════════════
+window.openMermaidInNewTab = function() {
+  const svgEl = document.querySelector('.mermaid svg');
+  let contentHtml = '';
+  if (svgEl) {
+    contentHtml = new XMLSerializer().serializeToString(svgEl);
+  } else {
+    const rawMermaid = document.querySelector('.mermaid')?.textContent || '';
+    contentHtml = `<div class="mermaid">${rawMermaid}</div><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:'dark',fontSize:16});</script>`;
+  }
+  
+  const fullHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Inferno C2 - Schéma d'Architecture Mermaid</title>
+  <style>
+    body { background: #020403; color: #ffffff; font-family: monospace; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+    h2 { color: #00ff41; margin-bottom: 24px; font-size: 24px; text-shadow: 0 0 10px rgba(0,255,65,0.5); }
+    svg { max-width: 95vw; width: 100%; height: auto; filter: drop-shadow(0 0 15px rgba(0,255,65,0.25)); }
+    svg text { font-size: 16px !important; font-weight: 600 !important; }
+  </style>
+</head>
+<body>
+  <h2>Inferno C2 — Diagramme des Flux d'Architecture</h2>
+  ${contentHtml}
+</body>
+</html>`;
+
+  const blob = new Blob([fullHtml], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
 
 // ═══════════════════════════════════════════════════════════════
 // Safe Reveal Initialization & Event Binding

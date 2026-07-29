@@ -343,62 +343,152 @@
 </section>
 
 <!-- ═══════════ DIAPOSITIVE 3 : ARCHITECTURE DES COMPOSANTS ═══════════ -->
-<section data-background="#020403">
+<section data-background="#020403" class="slide-architecture">
 <div class="relative z-10 max-w-5xl mx-auto">
+  
   <div class="flex items-center justify-between mb-2">
     <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
       <i data-lucide="layers" class="w-7 h-7 text-primary animate-pulse"></i> Architecture des Composants
     </h2>
     <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1 rounded bg-[rgba(0,255,65,0.08)]">
-      // SYSTEM_DESIGN :: HARDENED
+      // SYSTEM_DESIGN :: EXHAUSTIVE
     </span>
   </div>
 
-  <div class="glass-panel p-5 border border-[rgba(0,255,65,0.35)] shadow-[0_0_25px_rgba(0,255,65,0.15)]">
+  <div class="space-y-4">
     
-    <!-- Paragraphe détaillé transféré depuis la Slide 2 -->
-    <p class="text-white/90 text-sm md:text-base mb-4 font-mono leading-relaxed bg-[rgba(0,20,10,0.75)] p-3.5 rounded border-l-4 border-primary shadow-[0_0_15px_rgba(0,255,65,0.1)]">
-      <span class="text-primary font-bold">// ARCHITECTURE C2 ::</span> Inferno s'appuie sur <span class="text-accent font-bold">2 couches de transport dédiées</span> (<span class="text-white font-bold">Sockets TCP bruts POSIX/Win32</span> à multiplexage <code class="text-primary">select()</code> et <span class="text-white font-bold">Client HTTP/2</span> via <code class="text-accent">nghttp2</code>). Le système intègre des <span class="text-warn font-bold">mesures d'évasion avancées</span> : protocole binaire malléable (en-têtes 10B masqués XOR VAR_0–2 sans signature fixe, chiffrement <code class="text-primary">AES-256-GCM</code>), packer PE (chiffrement LZ4+XOR avec callbacks TLS et détection d'anti-débogage PEB/rdtsc), injection macOS <code class="text-error">DYLD_INSERT_LIBRARIES</code> et jitter d'exécution aléatoire (5 à 15s).
-    </p>
+    <!-- 1. Liste des Piliers d'Architecture & Évasion (Au lieu du bloc de texte) -->
+    <div class="glass-panel p-4 border border-[rgba(0,255,65,0.35)] shadow-[0_0_20px_rgba(0,255,65,0.12)]">
+      <h3 class="text-sm font-mono text-primary font-bold mb-2.5 flex items-center gap-2 border-b border-[rgba(0,255,65,0.2)] pb-1.5 uppercase tracking-wider">
+        <i data-lucide="shield-check" class="w-4 h-4 text-primary animate-pulse"></i> Piliers d'Architecture &amp; Mesures d'Évasion Avancées
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono text-white leading-relaxed">
+        <ul class="space-y-2">
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">2 Couches de Transport :</strong> Sockets TCP bruts POSIX/Win32 (<code class="text-primary">select()</code> non-bloquant) &amp; Client HTTP/2 (<code class="text-accent">nghttp2</code>).</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">Protocole Binaire Malléable :</strong> Masquage XOR 10B (VAR_0-2, sans magic byte) &amp; Chiffrement <code class="text-primary">AES-256-GCM</code>.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">Injection Multiplateforme :</strong> Injection macOS <code class="text-error">DYLD_INSERT</code> avec persistance TCC &amp; Injection Windows DLL/PE.</span>
+          </li>
+        </ul>
+        <ul class="space-y-2">
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">Dropper / Wrapper Leurre :</strong> Extraction discrète de l'agent dans AppData/Edge, lancement shim &amp; ouverture PDF leurre.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">Packer PE &amp; Anti-Debug :</strong> Chiffrement PE LZ4+XOR, callbacks TLS &amp; temporisation <code class="text-warn">rdtsc</code> / détection PEB.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"></i>
+            <span><strong class="text-accent">Télémétrie Média &amp; Furtivité :</strong> Captures d'écran (CGDisplay/GDI), flux vidéo caméra &amp; jitter d'exécution 5–15s.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
 
-<table>
-<tr><th>Composant</th><th>Dossier</th><th>Description</th></tr>
-<tr><td class="font-mono text-primary font-bold">Bibliothèque commune</td><td class="font-mono">common/</td><td>Réseau, sérialisation de paquets, CryptoContext, ITransport</td></tr>
-<tr><td class="font-mono text-primary font-bold">Serveur GUI</td><td class="font-mono">server/</td><td>GUI Qt6 + boucle d'événements TCP/HTTP2 + persistance PostgreSQL</td></tr>
-<tr><td class="font-mono text-primary font-bold">Agent client</td><td class="font-mono">client/</td><td>Binaire agent multiplateforme + dylib pour injection</td></tr>
-<tr><td class="font-mono text-primary font-bold">Dropper / Injecteur</td><td class="font-mono">wrapper/</td><td>Extrait + injecte l'agent + ouvre le PDF leurre</td></tr>
-<tr><td class="font-mono text-primary font-bold">Packer PE</td><td class="font-mono">packer/</td><td>Chiffrement PE Windows LZ4+XOR + callback TLS</td></tr>
-<tr><td class="font-mono text-primary font-bold">Tests Catch2</td><td class="font-mono">tests/</td><td>Suite Catch2 TDD + test d'injection E2E macOS</td></tr>
-</table>
-</div>
-<div class="mermaid-box mt-3 hover-zoom">
-<div class="mermaid">
+    <!-- 2. Carte Dédiée au Tableau des Composants Réels du Projet -->
+    <div class="glass-panel p-4 border border-[rgba(0,229,255,0.35)] bg-[rgba(4,12,18,0.85)] shadow-[0_0_20px_rgba(0,229,255,0.12)]">
+      <h3 class="text-sm font-mono text-accent font-bold mb-2.5 flex items-center gap-2 border-b border-[rgba(0,229,255,0.2)] pb-1.5 uppercase tracking-wider">
+        <i data-lucide="box" class="w-4 h-4 text-accent animate-pulse"></i> Matrice des Composants Réels du Codebase (Arborescence Project)
+      </h3>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-xs font-mono border-collapse">
+          <thead>
+            <tr class="bg-[rgba(0,229,255,0.12)] text-accent border-b border-[rgba(0,229,255,0.3)]">
+              <th class="p-2 text-left">Composant</th>
+              <th class="p-2 text-left">Dossier</th>
+              <th class="p-2 text-left">Rôle &amp; Implémentation Technique</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[rgba(0,229,255,0.15)] text-white">
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-primary flex items-center gap-1.5"><i data-lucide="code" class="w-3.5 h-3.5 text-primary"></i> Common Library</td>
+              <td class="p-2 text-accent">common/</td>
+              <td class="p-2 text-[#b0dfb6]">Réseau POSIX/Winsock, MalleablePacketHeader, CryptoContext (AES-256-GCM), ITransport interface</td>
+            </tr>
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-accent flex items-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5 text-accent"></i> Serveur GUI Qt6</td>
+              <td class="p-2 text-accent">server/</td>
+              <td class="p-2 text-[#b0dfb6]">Interface Qt6 7 panneaux (Agents, Telemetry, Keylog, Intel, Injection, Media, Propagation) + PostgreSQL 16</td>
+            </tr>
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-warn flex items-center gap-1.5"><i data-lucide="bot" class="w-3.5 h-3.5 text-warn"></i> Agent Client Natif</td>
+              <td class="p-2 text-accent">client/</td>
+              <td class="p-2 text-[#b0dfb6]">Binaire autonome (main.cpp) + dylib/DLL d'injection, KeyLogger OS, ScreenCapture &amp; ShellExecutor</td>
+            </tr>
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-error flex items-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5 text-error"></i> Dropper / Wrapper</td>
+              <td class="p-2 text-accent">wrapper/</td>
+              <td class="p-2 text-[#b0dfb6]">Binaire leurre invoice.pdf.exe avec extraction AppData/Edge, injection Tier 1/2 &amp; ouverture PDF leurre</td>
+            </tr>
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-warn flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-warn"></i> Packer PE Windows</td>
+              <td class="p-2 text-accent">packer/</td>
+              <td class="p-2 text-[#b0dfb6]">Post-processeur PE Windows : chiffrement LZ4+XOR des sections, callback TLS &amp; anti-débogage (PEB/rdtsc)</td>
+            </tr>
+            <tr class="hover:bg-[rgba(0,229,255,0.05)]">
+              <td class="p-2 font-bold text-primary flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-primary"></i> Suites de Tests</td>
+              <td class="p-2 text-accent">tests/</td>
+              <td class="p-2 text-[#b0dfb6]">26 suites Catch2 TDD (Sockets, Crypto, DB PostgreSQL, Keylog, Luhn) + Test E2E macOS DYLD_INSERT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Conteneur Schéma Mermaid Agrandie x2, Déroulable & Exportable -->
+    <div class="glass-panel p-4 border border-[rgba(0,255,65,0.35)] shadow-[0_0_20px_rgba(0,255,65,0.12)]">
+      <div class="flex items-center justify-between mb-3 border-b border-[rgba(0,255,65,0.25)] pb-2">
+        <h3 class="text-sm md:text-base font-mono text-primary font-bold flex items-center gap-2 uppercase tracking-wider">
+          <i data-lucide="git-fork" class="w-5 h-5 text-primary animate-pulse"></i> Diagramme des Flux d'Architecture (Taille x2)
+        </h3>
+        <a href="architecture_diagram.html" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-accent hover:text-white border border-[rgba(0,229,255,0.5)] px-3 py-1.5 rounded bg-[rgba(0,229,255,0.15)] shadow-[0_0_10px_rgba(0,229,255,0.2)] flex items-center gap-1.5 transition hover:scale-105 cursor-pointer">
+          <i data-lucide="external-link" class="w-4 h-4"></i> Ouvrir dans un Nouvel Onglet ↗
+        </a>
+      </div>
+      
+      <div class="w-full max-h-[480px] overflow-auto custom-scrollbar p-4 bg-[rgba(2,5,3,0.95)] border border-[rgba(0,255,65,0.3)] rounded-xl shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
+        <div class="mermaid text-center min-w-[1300px]">
 flowchart TB
-  subgraph S["Serveur Qt6 GUI"]
-    MW[MainWindow] --> TP[TelemetryPanel] & KP[KeylogPanel]
-    MW --> IP[IntelligencePanel] & INJP[InjectionPanel]
-    MW --> PP[PropagationPanel] & MP[MediaPanel]
-    MW --> EL[Boucle select + HTTP/2]
-    EL --> DB[PostgreSQL agents/telemetry/keylogs/loot/intel]
+  subgraph S["Serveur Qt6 GUI (Qt / C++17)"]
+    MW["MainWindow (Interface Principale)"] --> TP["TelemetryPanel (Télémétrie)"]
+    MW --> KP["KeylogPanel (Keylogger)"]
+    MW --> IP["IntelligencePanel (Extraction Intel)"]
+    MW --> INJP["InjectionPanel (Contrôle Injection)"]
+    MW --> PP["PropagationPanel (Mouvement Latéral)"]
+    MW --> MP["MediaPanel (Captures & Caméra)"]
+    MW --> EL["Boucle select() TCP + HTTP/2 nghttp2"]
+    EL --> DB["Base PostgreSQL 16 (agents / telemetry / keylogs / loot / intel)"]
   end
-  subgraph AG["Agent Client"]
-    C2[C2Transport TCP/HTTP2] --> SE[ShellExecutor popen+chunks]
-    C2 --> KL[KeyLogger CGEventTap/WH_KBD]
-    C2 --> PR[ProcessProfiler proc_listpids]
-    C2 --> MI[MachInjector DYLD_INSERT]
-    C2 --> ES[EntitlementScanner /Applications]
-    C2 --> SC[ScreenCapture CGDisplayCreateImage]
-    C2 --> PG[Propagator SSH/SMB brute]
+  subgraph AG["Agent Client Multiplateforme (Binaire C++17)"]
+    C2["C2Transport TCP / HTTP/2"] --> SE["ShellExecutor (Sortie 4096B)"]
+    C2 --> KL["KeyLogger Natif OS (CGEventTap / WH_KBD / evdev)"]
+    C2 --> PR["ProcessProfiler (proc_listpids)"]
+    C2 --> MI["Injector (macOS DYLD_INSERT & Win DLL/PE)"]
+    C2 --> ES["EntitlementScanner (/Applications TCC)"]
+    C2 --> SC["ScreenCapture & Flux Caméra (JPEG Loot)"]
+    C2 --> PG["Propagator (SSH / SMB Brute-force)"]
   end
-  subgraph W["Dropper Wrapper"]
-    W1[invoice.pdf] -->|Tier 2| MI
-    W1 -->|Tier 1| SH[inferno_shim dlopen+pause]
-    W1 --> DECOY[PDF Leurre ~/Downloads]
+  subgraph W["Dropper / Wrapper Leurre"]
+    W1["invoice.pdf.exe (Stub avec Icône PDF)"] -->|Tier 2: Injection TCC| MI
+    W1 -->|Tier 1: Agent Autonome| SH["inferno_shim (AppData/Edge / dlopen)"]
+    W1 --> DECOY["PDF Leurre (Ouverture ~/Downloads)"]
   end
-  S -->|TCP ou HTTP/2| C2
-  PG -->|SSH/SMB| TGT[Hôtes Cibles 172.17.0.0/16]
-</div>
-</div>
+  S -->|Réseau Chiffré AES-256-GCM / Protocole Malléable XOR 10B| C2
+  PG -->|Propagation Réseau Subnet| TGT["Hôtes Cibles (172.17.0.0/16)"]
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
 </section>
 

@@ -200,7 +200,7 @@ export function animateTitleSlide() {
   scene3.classList.add('hidden', 'opacity-0');
   scene3.classList.remove('opacity-100');
 
-  // Scene 1 -> Glitch -> Scene 2 (Extended to 4.8s for double video duration)
+  // Scene 1 -> Glitch -> Scene 2 (3.12s, +30% of original 2.4s duration)
   setTimeout(() => {
     slide.classList.add('glitch-flash');
     playCyberClick();
@@ -282,5 +282,5 @@ export function animateTitleSlide() {
         }, 50);
       }, 400);
     }, 300);
-  }, 4800);
+  }, 3120);
 }

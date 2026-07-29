@@ -410,3 +410,64 @@ ul li::before {
 .platform-mac { background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); }
 .platform-linux { background: rgba(255, 183, 0, 0.15); color: #ffb700; border: 1px solid rgba(255, 183, 0, 0.4); }
 .platform-win { background: rgba(0, 255, 65, 0.15); color: #00ff41; border: 1px solid rgba(0, 255, 65, 0.4); }
+
+/* ═════════ 3D Cyber Flip Cards ═════════ */
+.cyber-card-container {
+  perspective: 1000px;
+  position: relative;
+}
+
+.cyber-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+}
+
+.cyber-card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-sizing: border-box;
+  transform-origin: center center;
+}
+
+.cyber-card-front {
+  transform: rotateY(0deg);
+  z-index: 2;
+}
+
+.cyber-card-back {
+  transform: rotateY(180deg);
+}
+
+/* ═════════ Cyber Card Scanline Decryption FX ═════════ */
+.cyber-card {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 255, 65, 0.22) 50%, transparent 100%);
+  pointer-events: none;
+  animation: cyber-scanline-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes cyber-scanline-sweep {
+  0% { top: -100%; }
+  35%, 100% { top: 100%; }
+}
+
+

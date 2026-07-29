@@ -124,7 +124,7 @@ export function toggleMatrixRain() {
 export function toggleAudio() {
   isAudioActive = !isAudioActive;
   const statusEl = document.querySelector('.sound-status');
-  if (statusEl) statusEl.textContent = isAudioActive ? 'ON' : 'OFF';
+  if (statusEl) statusEl.textContent = isAudioActive ? 'ACTIVÉ' : 'DÉSACTIVÉ';
   playCyberClick();
 }
 
@@ -173,7 +173,7 @@ export function animateSlide(slide) {
   }
 }
 
-// Cinematic 3-Scene Title Sequence Controller
+// Controlleur de la Séquence Cinématique à 3 Scènes
 export function animateTitleSlide() {
   const slide = document.querySelector('.title-slide');
   if (!slide) return;
@@ -184,13 +184,13 @@ export function animateTitleSlide() {
 
   if (!scene1 || !scene2 || !scene3) return;
 
-  // Clear any running terminal timer
+  // Réinitialiser les compteurs de terminal
   if (activeTerminalTimer) {
     clearInterval(activeTerminalTimer);
     activeTerminalTimer = null;
   }
 
-  // Reset to Scene 1
+  // Réinitialiser la Scène 1
   scene1.classList.remove('hidden', 'opacity-0');
   scene1.classList.add('opacity-100');
 
@@ -200,7 +200,7 @@ export function animateTitleSlide() {
   scene3.classList.add('hidden', 'opacity-0');
   scene3.classList.remove('opacity-100');
 
-  // Scene 1 -> Glitch -> Scene 2 (3.12s, +30% of original 2.4s duration)
+  // Scène 1 -> Glitch -> Scène 2 (3.12s)
   setTimeout(() => {
     slide.classList.add('glitch-flash');
     playCyberClick();
@@ -217,7 +217,7 @@ export function animateTitleSlide() {
           scene2.classList.remove('opacity-0');
           scene2.classList.add('opacity-100');
           
-          // Type out git clone command cleanly with exact repository URL in Scene 2
+          // Taper la commande git clone dans la Scène 2
           const typedEl = scene2.querySelector('#typed-cmd-scene2');
           const outputEl = scene2.querySelector('#cmd-output-scene2');
           const command = "git clone https://github.com/sergey-chukhno/inferno_as_a_service";
@@ -238,11 +238,11 @@ export function animateTitleSlide() {
               activeTerminalTimer = null;
               
               if (outputEl) {
-                outputEl.innerHTML = `Cloning into 'inferno_as_a_service'...\n<span class="text-primary font-bold">✓ Repository cloned. C2 Infrastructure Ready.</span>`;
+                outputEl.innerHTML = `Clonage dans 'inferno_as_a_service'...\n<span class="text-primary font-bold">✓ Dépôt cloné. Infrastructure C2 Prête.</span>`;
                 outputEl.classList.remove('hidden');
               }
 
-              // Scene 2 -> Glitch -> Scene 3 (Title Reveal)
+              // Scène 2 -> Glitch -> Scène 3 (Révélation du Titre)
               setTimeout(() => {
                 slide.classList.add('glitch-flash');
                 playCyberClick();
@@ -259,19 +259,36 @@ export function animateTitleSlide() {
                       scene3.classList.remove('opacity-0');
                       scene3.classList.add('opacity-100');
 
-                      // Scramble Title Heading
+                      // Animation Scramble du Titre
                       const heading = scene3.querySelector('#title-heading-scene3');
                       if (heading) {
                         scrambleText(heading, "Inferno-as-a-Service", 1200);
                       }
 
-                      // GSAP entrance for skull logo
+                      // Animation GSAP pour l'icône du crâne
                       const skullIcon = slide.querySelector('#title-skull-scene3');
                       if (skullIcon && typeof gsap !== 'undefined') {
                         gsap.fromTo(skullIcon,
                           { scale: 0, rotate: -180, opacity: 0 },
                           { scale: 1, rotate: 0, opacity: 1, duration: 0.8, ease: "back.out(1.7)" }
                         );
+                      }
+
+                      // Animation 3D Flip GSAP : Les cartes montrent le crâne d'abord (pause 1.5s), puis se retournent sur place
+                      const flipCards = scene3.querySelectorAll('.cyber-card-flip');
+                      if (flipCards.length > 0 && typeof gsap !== 'undefined') {
+                        // Position initiale fixe : Face A (Crâne)
+                        gsap.set(flipCards, { rotateY: 0, x: 0, y: 0 });
+                        
+                        // Rotation 3D séquentielle sur place vers la Face B (Contenu) après 1.5s d'affichage du crâne
+                        gsap.to(flipCards, {
+                          rotateY: 180,
+                          duration: 0.95,
+                          stagger: 0.25,
+                          delay: 1.5,
+                          ease: "power2.out",
+                          onStart: function() { playCyberClick(); }
+                        });
                       }
                     }, 50);
                   }, 400);

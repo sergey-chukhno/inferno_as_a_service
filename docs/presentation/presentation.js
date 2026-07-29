@@ -121,6 +121,21 @@ window.openMermaidInNewTab = function() {
 // ═══════════════════════════════════════════════════════════════
 // Safe Reveal Initialization & Event Binding
 // ═══════════════════════════════════════════════════════════════
+function animateCirclesSlide() {
+  if (typeof gsap === 'undefined') return;
+  try {
+    gsap.fromTo('.concentric-ring-outer', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power2.out' });
+    gsap.fromTo('.concentric-ring-middle', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.15, ease: 'power2.out' });
+    gsap.fromTo('.concentric-ring-inner', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.3, ease: 'power2.out' });
+    gsap.fromTo('.radial-disc-node', 
+      { opacity: 0, scale: 0 },
+      { opacity: 1, scale: 1, duration: 0.6, stagger: 0.08, ease: 'back.out(1.8)', delay: 0.2 }
+    );
+  } catch (e) {
+    console.warn('Circles animation failed:', e);
+  }
+}
+
 function triggerCurrentSlideAnimation() {
   if (typeof Reveal === 'undefined') return;
   try {
@@ -130,6 +145,9 @@ function triggerCurrentSlideAnimation() {
         animateTitleSlide(slide);
       } else {
         animateSlide(slide);
+      }
+      if (slide.classList.contains('slide-circles') || slide.querySelector('.circle-ring-node')) {
+        animateCirclesSlide();
       }
     }
   } catch (e) {

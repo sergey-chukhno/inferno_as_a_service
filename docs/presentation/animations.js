@@ -128,64 +128,8 @@ export function toggleAudio() {
   playCyberClick();
 }
 
-// ═════════ 60FPS HTML5 Canvas Video Typing Loop Engine ═════════
-let videoCanvas, videoCtx;
-let frames = [
-  new Image(), new Image(), new Image(), new Image()
-];
-frames[0].src = 'hacker_workstation.png';
-frames[1].src = 'hacker_workstation_frame2.png';
-frames[2].src = 'hacker_workstation_typing_frame.png';
-frames[3].src = 'hacker_workstation_frame3.png';
-
-let videoAnimId = null;
-
 export function initVideoLoopEngine() {
-  videoCanvas = document.getElementById('scene1-video-canvas');
-  if (!videoCanvas) return;
-  videoCtx = videoCanvas.getContext('2d');
-  videoCanvas.width = 1024;
-  videoCanvas.height = 1024;
-
-  let startTime = performance.now();
-
-  function drawVideoFrame(now) {
-    if (!videoCtx || !videoCanvas) return;
-    const elapsed = now - startTime;
-    const cycleDuration = 2200; // 2.2s smooth video cycle
-    const progress = (elapsed % cycleDuration) / cycleDuration;
-    const frameIndex = Math.floor(progress * 4);
-    const nextFrameIndex = (frameIndex + 1) % 4;
-    const blendRatio = (progress * 4) - frameIndex;
-
-    const currentImg = frames[frameIndex];
-    const nextImg = frames[nextFrameIndex];
-
-    videoCtx.clearRect(0, 0, 1024, 1024);
-
-    if (currentImg.complete) {
-      videoCtx.globalAlpha = 1.0;
-      videoCtx.drawImage(currentImg, 0, 0, 1024, 1024);
-    }
-
-    if (nextImg.complete && blendRatio > 0) {
-      videoCtx.globalAlpha = blendRatio;
-      videoCtx.drawImage(nextImg, 0, 0, 1024, 1024);
-    }
-
-    // Dynamic keyboard ambient RGB light flare pulse
-    const lightPulse = 0.12 + 0.08 * Math.sin(elapsed * 0.015);
-    videoCtx.save();
-    videoCtx.globalAlpha = lightPulse;
-    videoCtx.fillStyle = '#00ff41';
-    videoCtx.fillRect(320, 620, 380, 160);
-    videoCtx.restore();
-
-    videoAnimId = requestAnimationFrame(drawVideoFrame);
-  }
-
-  if (videoAnimId) cancelAnimationFrame(videoAnimId);
-  videoAnimId = requestAnimationFrame(drawVideoFrame);
+  // Clean initialization
 }
 
 export const initTypingCanvasEngine = initVideoLoopEngine;
@@ -239,9 +183,6 @@ export function animateTitleSlide() {
   const scene3 = slide.querySelector('#scene-3');
 
   if (!scene1 || !scene2 || !scene3) return;
-
-  // Initialize 60fps Canvas Video Engine
-  initVideoLoopEngine();
 
   // Clear any running terminal timer
   if (activeTerminalTimer) {

@@ -492,48 +492,186 @@ flowchart TB
 </div>
 </section>
 
-<!-- ═══════════ DIAPOSITIVE 4 : COUCHE DE TRANSPORT ═══════════ -->
-<section data-background="#020403">
-<div class="relative z-10">
-<h2>Couche de Transport</h2>
-<div class="grid-2">
-<div class="glass-panel">
-<h3><i data-lucide="network" class="w-4 h-4 text-primary inline mr-1"></i> Interface ITransport</h3>
-<div class="code-block hover-zoom">
-<div class="code-header"><span class="text-[#99bb9e] text-xs font-mono">common/include/Transport.hpp</span></div>
-<div class="code-body">
-<span class="kw">class</span> <span class="tp">ITransport</span> {<br>
-<span class="kw">public:</span><br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="kw">bool</span> <span class="fn">connect</span>(<span class="kw">const</span> std::<span class="tp">string</span>&amp;, uint16_t) = <span class="num">0</span>;<br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="kw">void</span> <span class="fn">disconnect</span>() = <span class="num">0</span>;<br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="kw">bool</span> <span class="fn">isConnected</span>() <span class="kw">const</span> = <span class="num">0</span>;<br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="kw">int</span> <span class="fn">send</span>(<span class="kw">const</span> uint8_t*, size_t) = <span class="num">0</span>;<br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="kw">int</span> <span class="fn">recv</span>(uint8_t*, size_t) = <span class="num">0</span>;<br>
-&nbsp;&nbsp;<span class="kw">virtual</span> <span class="tp">TransportType</span> <span class="fn">type</span>() <span class="kw">const</span> = <span class="num">0</span>;<br>
-};
-</div>
-</div>
-</div>
-<div class="glass-panel">
-<h3><i data-lucide="layers" class="w-4 h-4 text-primary inline mr-1"></i> Implémentations</h3>
-<div class="mermaid-box hover-zoom">
-<div class="mermaid">
-flowchart LR
-  IT[ITransport] --> S[Socket TCP Brut<br/>select() keepalive 30/10s]
-  IT --> H2[Http2Client nghttp2<br/>TLS initié par le client]
-  IT --> C2[Enveloppe C2Transport<br/>greeting + malléable]
-  S --> P[POSIX sys/socket.h]
-  S --> W[WinSock winsock2.h]
-</div>
-</div>
-<ul class="mt-2">
-<li>Socket : multiplexage select(), TCP keepalive 30s/10s</li>
-<li>Http2Client : nghttp2 TLS, flux initiés par le client</li>
-<li>C2Transport : enveloppe ITransport, échange de greeting initial</li>
-<li>Double-transport : serveur écoute sur ports TCP + HTTP/2</li>
-</ul>
-</div>
-</div>
+<!-- ═══════════ DIAPOSITIVE 4 : ORGANISATION DU TRAVAIL & DEVOPS ═══════════ -->
+<section data-background="#020403" class="slide-architecture">
+<div class="relative z-10 max-w-5xl mx-auto">
+  
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+      <i data-lucide="git-pull-request" class="w-7 h-7 text-primary animate-pulse"></i> Organisation du Travail &amp; DevOps
+    </h2>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1 rounded bg-[rgba(0,255,65,0.08)]">
+      // DEVOPS :: CI_CD_WORKFLOW
+    </span>
+  </div>
+
+  <div class="space-y-4">
+
+    <!-- Section 1: Pipeline CI/CD Multiplateforme & CodeRabbit AI (Avec Séquence Animée) -->
+    <div class="glass-panel p-4 border border-[rgba(0,255,65,0.35)] shadow-[0_0_25px_rgba(0,255,65,0.15)]">
+      <h3 class="text-sm font-mono text-primary font-bold mb-3 flex items-center justify-between border-b border-[rgba(0,255,65,0.25)] pb-1.5 uppercase tracking-wider">
+        <span class="flex items-center gap-2">
+          <i data-lucide="play-circle" class="w-4 h-4 text-primary animate-pulse"></i> Pipeline CI/CD Multiplateforme &amp; Revue CodeRabbit AI
+        </span>
+        <span class="text-[11px] text-accent lowercase">build_and_ci.md + .coderabbit.yaml</span>
+      </h3>
+
+      <!-- Schéma Animé du Pipeline CI/CD avec Pulsation des Cartes -->
+      <div class="ci-pipeline-flow-line bg-[rgba(2,5,3,0.9)] p-3.5 rounded-xl border border-[rgba(0,255,65,0.3)] shadow-[inset_0_0_15px_rgba(0,0,0,0.8)] mb-2.5">
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-center text-xs font-mono">
+          
+          <div class="ci-step-card-1 p-2 rounded bg-[rgba(0,255,65,0.1)] border border-[rgba(0,255,65,0.4)] transition">
+            <i data-lucide="git-commit" class="w-4 h-4 text-primary mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">1. Git Commit</div>
+            <div class="text-[9px] text-[#88bb92] mt-0.5">Pre-commit hook</div>
+          </div>
+
+          <div class="ci-step-card-2 p-2 rounded bg-[rgba(0,229,255,0.1)] border border-[rgba(0,229,255,0.4)] transition">
+            <i data-lucide="cpu" class="w-4 h-4 text-accent mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">2. Ninja Build</div>
+            <div class="text-[9px] text-[#88bb92] mt-0.5">C++17 -Werror</div>
+          </div>
+
+          <div class="ci-step-card-3 p-2 rounded bg-[rgba(255,183,0,0.1)] border border-[rgba(255,183,0,0.4)] transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-warn mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">3. Catch2 TDD</div>
+            <div class="text-[9px] text-[#88bb92] mt-0.5">26 Suites tests</div>
+          </div>
+
+          <div class="ci-step-card-4 p-2 rounded bg-[rgba(0,229,255,0.12)] border border-[rgba(0,229,255,0.5)] transition">
+            <i data-lucide="github" class="w-4 h-4 text-accent mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">4. GitHub Actions</div>
+            <div class="text-[9px] text-accent mt-0.5">Linux / Mac / Win</div>
+          </div>
+
+          <div class="ci-step-card-5 p-2 rounded bg-[rgba(255,42,42,0.12)] border border-[rgba(255,42,42,0.5)] transition">
+            <i data-lucide="bot" class="w-4 h-4 text-error mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">5. CodeRabbit AI</div>
+            <div class="text-[9px] text-error mt-0.5">Automated Review</div>
+          </div>
+
+          <div class="p-2 rounded bg-[rgba(0,255,65,0.15)] border border-[rgba(0,255,65,0.5)] shadow-[0_0_10px_rgba(0,255,65,0.3)] transition">
+            <i data-lucide="package" class="w-4 h-4 text-primary mx-auto mb-1"></i>
+            <div class="font-bold text-white text-[11px]">6. Release</div>
+            <div class="text-[9px] text-primary mt-0.5">Artifacts Valides</div>
+          </div>
+
+        </div>
+      </div>
+      
+      <p class="text-xs font-mono text-[#a0cfa6] leading-relaxed">
+        <strong class="text-primary">// INTÉGRATION CONTINUE :</strong> Exécution combinée du hook pre-commit local, du workflow multiplateforme <strong class="text-accent">GitHub Actions</strong> (Ubuntu Linux, macOS Apple Clang, Windows MSVC v142) et des revues de code automatisées <strong class="text-error">CodeRabbit AI</strong> (`.coderabbit.yaml`).
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      
+      <!-- Section 2: Stratégie de Test TDD & Code Snippets Réels (Avec Scroll Interne) -->
+      <div class="glass-panel p-4 border border-[rgba(0,229,255,0.35)] bg-[rgba(4,12,18,0.85)] shadow-[0_0_20px_rgba(0,229,255,0.15)] flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-mono text-accent font-bold mb-2.5 flex items-center justify-between border-b border-[rgba(0,229,255,0.25)] pb-1.5 uppercase tracking-wider">
+            <span class="flex items-center gap-2">
+              <i data-lucide="code-2" class="w-4 h-4 text-accent animate-pulse"></i> Stratégie TDD &amp; Snippets de Code (Catch2)
+            </span>
+            <span class="text-[11px] text-accent lowercase">tests/*.cpp</span>
+          </h3>
+
+          <!-- Liste des Tests avec Scroll Interne et Snippets C++ -->
+          <div class="space-y-2 max-h-[250px] overflow-auto custom-scrollbar pr-1.5">
+            
+            <div class="p-2.5 rounded bg-[rgba(2,10,6,0.9)] border border-[rgba(0,229,255,0.3)]">
+              <div class="flex items-center justify-between text-xs font-mono mb-1">
+                <span class="text-accent font-bold">1. test_malleable_protocol</span>
+                <span class="text-[10px] text-[#88bb92]">tests/malleable_packet_test.cpp</span>
+              </div>
+              <pre class="text-[10px] font-mono text-white/90 bg-[rgba(0,0,0,0.6)] p-2 rounded overflow-x-auto border border-[rgba(0,229,255,0.15)]"><code>auto res1 = CryptoContext::hmacSha256(key, data);
+auto res2 = CryptoContext::hmacSha256(key, data);
+assert(res1.size() == 32 && res1 == res2);</code></pre>
+            </div>
+
+            <div class="p-2.5 rounded bg-[rgba(2,10,6,0.9)] border border-[rgba(0,229,255,0.3)]">
+              <div class="flex items-center justify-between text-xs font-mono mb-1">
+                <span class="text-accent font-bold">2. test_luhn_validation</span>
+                <span class="text-[10px] text-[#88bb92]">tests/analysis_test.cpp</span>
+              </div>
+              <pre class="text-[10px] font-mono text-white/90 bg-[rgba(0,0,0,0.6)] p-2 rounded overflow-x-auto border border-[rgba(0,229,255,0.15)]"><code>assert(Analysis::validateLuhn("4111111111111111"));
+assert(!Analysis::validateLuhn("49927398717"));</code></pre>
+            </div>
+
+            <div class="p-2.5 rounded bg-[rgba(2,10,6,0.9)] border border-[rgba(0,229,255,0.3)]">
+              <div class="flex items-center justify-between text-xs font-mono mb-1">
+                <span class="text-accent font-bold">3. test_database_persistence</span>
+                <span class="text-[10px] text-[#88bb92]">tests/database_test.cpp</span>
+              </div>
+              <pre class="text-[10px] font-mono text-white/90 bg-[rgba(0,0,0,0.6)] p-2 rounded overflow-x-auto border border-[rgba(0,229,255,0.15)]"><code>Inferno_Database::getInstance().initPostgreSQL();
+assert(db.upsertAgent(uuid, ip, hostname, os));</code></pre>
+            </div>
+
+            <div class="p-2.5 rounded bg-[rgba(2,10,6,0.9)] border border-[rgba(0,229,255,0.3)]">
+              <div class="flex items-center justify-between text-xs font-mono mb-1">
+                <span class="text-accent font-bold">4. test_inject_e2e_macos</span>
+                <span class="text-[10px] text-[#88bb92]">tests/inject_e2e_macos_test.cpp</span>
+              </div>
+              <pre class="text-[10px] font-mono text-white/90 bg-[rgba(0,0,0,0.6)] p-2 rounded overflow-x-auto border border-[rgba(0,229,255,0.15)]"><code>setenv("DYLD_INSERT_LIBRARIES", dylibPath, 1);
+assert(MachInjector::verifyTCCPerms(appPath));</code></pre>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-[rgba(0,229,255,0.15)] flex justify-between items-center text-[11px] font-mono text-[#55775c]">
+          <span>FRAMEWORK: CATCH2 TDD</span>
+          <span class="text-accent font-bold">26 SUITES VALIDÉES</span>
+        </div>
+      </div>
+
+      <!-- Section 3: Workflow Trello & Image Capture avec Effet Zoom au Survol (Hover) -->
+      <div class="glass-panel p-4 border border-[rgba(0,255,65,0.35)] bg-[rgba(6,15,9,0.85)] shadow-[0_0_20px_rgba(0,255,65,0.15)] flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-mono text-primary font-bold mb-2.5 flex items-center justify-between border-b border-[rgba(0,255,65,0.25)] pb-1.5 uppercase tracking-wider">
+            <span class="flex items-center gap-2">
+              <i data-lucide="kanban" class="w-4 h-4 text-primary animate-pulse"></i> Workflow Trello (Survoler pour Agrandir 🔍)
+            </span>
+            <span class="text-[11px] text-primary lowercase">trello_screen.png</span>
+          </h3>
+
+          <!-- Conteneur d'image Trello avec Zoom au Survol -->
+          <div class="trello-zoom-container mb-2.5 rounded-lg border border-[rgba(0,255,65,0.4)] shadow-[0_0_15px_rgba(0,255,65,0.2)]">
+            <img src="trello_screen.png" alt="Tableau Trello Inferno C2" class="trello-zoom-image w-full h-32 object-cover object-center">
+          </div>
+
+          <!-- 6 Colonnes Officiellement Auditives -->
+          <div class="grid grid-cols-2 gap-1.5 text-[10.5px] font-mono">
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">1.</span> Project Vision
+            </div>
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">2.</span> Design / Architecture
+            </div>
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">3.</span> Sprint (Current Work)
+            </div>
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">4.</span> Backlog
+            </div>
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">5.</span> Code Review
+            </div>
+            <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+              <span class="text-primary font-bold">6.</span> Testing
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-[rgba(0,255,65,0.15)] flex justify-between items-center text-[11px] font-mono text-[#55775c]">
+          <span>METHODOLOGY: KANBAN AGILE</span>
+          <span class="text-primary font-bold">6 COLONNES</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
 </div>
 </section>
 

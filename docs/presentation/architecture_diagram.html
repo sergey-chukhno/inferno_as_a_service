@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inferno C2 — Diagramme des Flux d'Architecture (Haute Résolution & Zoom)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.344.0/font/lucide.min.css">
+  <style>
+    :root {
+      --bg: #020403;
+      --panel: #06110a;
+      --primary: #00ff41;
+      --accent: #00e5ff;
+      --border: rgba(0, 255, 65, 0.4);
+    }
+    body {
+      background-color: var(--bg);
+      color: #ffffff;
+      font-family: 'Share Tech Mono', monospace, sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    header {
+      width: 100%;
+      max-width: 1800px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+    }
+    h1 {
+      color: #ffffff;
+      font-size: 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+      margin: 0;
+    }
+    .zoom-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-zoom {
+      background: rgba(0, 255, 65, 0.12);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-zoom:hover {
+      background: var(--primary);
+      color: #000000;
+      box-shadow: 0 0 15px var(--primary);
+    }
+    .zoom-level {
+      font-size: 14px;
+      color: var(--accent);
+      min-width: 60px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .diagram-viewport {
+      width: 100%;
+      max-width: 1800px;
+      height: 82vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 35px rgba(0, 255, 65, 0.2);
+      overflow: auto;
+      position: relative;
+      cursor: grab;
+    }
+    .diagram-viewport:active {
+      cursor: grabbing;
+    }
+    .mermaid-wrapper {
+      transform-origin: 0 0;
+      transition: transform 0.15s ease-out;
+      padding: 40px;
+      min-width: max-content;
+      display: inline-block;
+    }
+    /* Mermaid SVG Customization for Crisp Large Text */
+    .mermaid svg {
+      min-width: 2400px !important;
+      height: auto !important;
+      filter: drop-shadow(0 0 15px rgba(0,255,65,0.25));
+    }
+    .mermaid svg text,
+    .mermaid svg .nodeLabel,
+    .mermaid svg .edgeLabel,
+    .mermaid svg .cluster-title {
+      font-size: 24px !important;
+      font-weight: 700 !important;
+      fill: #ffffff !important;
+      color: #ffffff !important;
+      font-family: 'Share Tech Mono', monospace, sans-serif !important;
+    }
+    .mermaid svg .edgeLabel text,
+    .mermaid svg .edgeLabel span {
+      font-size: 18px !important;
+      fill: #00e5ff !important;
+      color: #00e5ff !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔥 Inferno C2 — Diagramme des Flux d'Architecture Logicielle</h1>
+    <div class="zoom-controls">
+      <button class="btn-zoom" onclick="zoomOut()">🔍 Zoom -</button>
+      <span class="zoom-level" id="zoom-text">150%</span>
+      <button class="btn-zoom" onclick="zoomIn()">🔍 Zoom +</button>
+      <button class="btn-zoom" onclick="resetZoom()">↺ Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="diagram-viewport" id="viewport">
+    <div class="mermaid-wrapper" id="wrapper">
+      <div class="mermaid">
+flowchart TB
+  subgraph S ["Serveur Qt6 GUI (Qt / C++17)"]
+    MW["MainWindow (Interface Principale)"] --> TP["TelemetryPanel (Télémétrie)"]
+    MW --> KP["KeylogPanel (Keylogger)"]
+    MW --> IP["IntelligencePanel (Extraction Intel)"]
+    MW --> INJP["InjectionPanel (Contrôle Injection)"]
+    MW --> PP["PropagationPanel (Mouvement Latéral)"]
+    MW --> MP["MediaPanel (Captures & Caméra)"]
+    MW --> EL["Boucle Événementielle select() TCP + HTTP/2 nghttp2"]
+    EL --> DB["Base de Données PostgreSQL 16 (agents / telemetry / keylogs / loot / intel)"]
+  end
+
+  subgraph AG ["Agent Client Multiplateforme (Binaire C++17)"]
+    C2["C2Transport (TCP Select / HTTP/2 nghttp2)"] --> SE["ShellExecutor (Sortie Fractionnée 4096 Octets)"]
+    C2 --> KL["KeyLogger Natif OS (CGEventTap / WH_KEYBOARD_LL / evdev)"]
+    C2 --> PR["ProcessProfiler (proc_listpids / Snapshots API)"]
+    C2 --> MI["Injector (macOS DYLD_INSERT_LIBRARIES & Windows DLL/PE)"]
+    C2 --> ES["EntitlementScanner (/Applications / Entitlements TCC)"]
+    C2 --> SC["ScreenCapture (CGDisplayCreateImage / GDI) & Caméra (JPEG)"]
+    C2 --> PG["Propagator (Mouvement Latéral Brute-Force SSH / SMB)"]
+  end
+
+  subgraph W ["Dropper / Wrapper Leurre"]
+    W1["invoice.pdf.exe (Stub Camouflé avec Icône PDF)"] -->|Tier 2: Injection TCC| MI
+    W1 -->|Tier 1: Binaire Autonome| SH["inferno_shim (AppData/Edge / dlopen)"]
+    W1 --> DECOY["PDF Leurre (Ouverture automatique ~/Downloads)"]
+  end
+
+  S -->|Réseau Chiffré AES-256-GCM / Protocole Malléable XOR 10B| C2
+  PG -->|Propagation Réseau Subnet| TGT["Hôtes Cibles Réseau (172.17.0.0/16)"]
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let scale = 1.5;
+    const wrapper = document.getElementById('wrapper');
+    const zoomText = document.getElementById('zoom-text');
+    const viewport = document.getElementById('viewport');
+
+    function updateTransform() {
+      wrapper.style.transform = `scale(${scale})`;
+      zoomText.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale + 0.25, 3.5);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale - 0.25, 0.5);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1.5;
+      updateTransform();
+    }
+
+    // Pan (Glisser-déposer avec la souris)
+    let isMouseDown = false;
+    let startX, startY, scrollLeft, scrollTop;
+
+    viewport.addEventListener('mousedown', (e) => {
+      isMouseDown = true;
+      startX = e.pageX - viewport.offsetLeft;
+      startY = e.pageY - viewport.offsetTop;
+      scrollLeft = viewport.scrollLeft;
+      scrollTop = viewport.scrollTop;
+    });
+
+    viewport.addEventListener('mouseleave', () => {
+      isMouseDown = false;
+    });
+
+    viewport.addEventListener('mouseup', () => {
+      isMouseDown = false;
+    });
+
+    viewport.addEventListener('mousemove', (e) => {
+      if (!isMouseDown) return;
+      e.preventDefault();
+      const x = e.pageX - viewport.offsetLeft;
+      const y = e.pageY - viewport.offsetTop;
+      const walkX = (x - startX) * 1.5;
+      const walkY = (y - startY) * 1.5;
+      viewport.scrollLeft = scrollLeft - walkX;
+      viewport.scrollTop = scrollTop - walkY;
+    });
+
+    // Initialisation Mermaid
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      maxTextSize: 99999,
+      themeVariables: {
+        primaryColor: '#00ff41',
+        primaryTextColor: '#ffffff',
+        primaryBorderColor: 'rgba(0, 255, 65, 0.6)',
+        lineColor: '#00ff41',
+        fontFamily: '"Share Tech Mono", monospace',
+        fontSize: '24px'
+      },
+      flowchart: { useMaxWidth: false, htmlLabels: false, curve: 'basis', padding: 30 }
+    });
+
+    updateTransform();
+  </script>
+</body>
+</html>

@@ -458,32 +458,32 @@
       <div class="w-full max-h-[480px] overflow-auto custom-scrollbar p-4 bg-[rgba(2,5,3,0.95)] border border-[rgba(0,255,65,0.3)] rounded-xl shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
         <div class="mermaid text-center min-w-[1300px]">
 flowchart TB
-  subgraph S["Serveur Qt6 GUI (Qt / C++17)"]
-    MW["MainWindow (Interface Principale)"] --> TP["TelemetryPanel (Télémétrie)"]
-    MW --> KP["KeylogPanel (Keylogger)"]
-    MW --> IP["IntelligencePanel (Extraction Intel)"]
-    MW --> INJP["InjectionPanel (Contrôle Injection)"]
-    MW --> PP["PropagationPanel (Mouvement Latéral)"]
-    MW --> MP["MediaPanel (Captures & Caméra)"]
-    MW --> EL["Boucle select() TCP + HTTP/2 nghttp2"]
-    EL --> DB["Base PostgreSQL 16 (agents / telemetry / keylogs / loot / intel)"]
+  subgraph S["Serveur Qt6 GUI - C++17"]
+    MW["MainWindow - Interface Principale"] --> TP["TelemetryPanel - Télémétrie"]
+    MW --> KP["KeylogPanel - Keylogger"]
+    MW --> IP["IntelligencePanel - Extraction Intel"]
+    MW --> INJP["InjectionPanel - Contrôle Injection"]
+    MW --> PP["PropagationPanel - Mouvement Latéral"]
+    MW --> MP["MediaPanel - Captures et Caméra"]
+    MW --> EL["Boucle select TCP et HTTP2 nghttp2"]
+    EL --> DB["Base PostgreSQL 16 - Tables SQL"]
   end
-  subgraph AG["Agent Client Multiplateforme (Binaire C++17)"]
-    C2["C2Transport TCP / HTTP/2"] --> SE["ShellExecutor (Sortie 4096B)"]
-    C2 --> KL["KeyLogger Natif OS (CGEventTap / WH_KBD / evdev)"]
-    C2 --> PR["ProcessProfiler (proc_listpids)"]
-    C2 --> MI["Injector (macOS DYLD_INSERT & Win DLL/PE)"]
-    C2 --> ES["EntitlementScanner (/Applications TCC)"]
-    C2 --> SC["ScreenCapture & Flux Caméra (JPEG Loot)"]
-    C2 --> PG["Propagator (SSH / SMB Brute-force)"]
+  subgraph AG["Agent Client Multiplateforme - Binaire C++17"]
+    C2["C2Transport TCP / HTTP2"] --> SE["ShellExecutor - Sortie 4096B"]
+    C2 --> KL["KeyLogger Natif OS - CGEventTap / WH_KBD"]
+    C2 --> PR["ProcessProfiler - proc_listpids"]
+    C2 --> MI["Injector - macOS DYLD_INSERT et Win DLL PE"]
+    C2 --> ES["EntitlementScanner - Applications TCC"]
+    C2 --> SC["ScreenCapture et Flux Caméra - JPEG Loot"]
+    C2 --> PG["Propagator - SSH et SMB Brute-force"]
   end
   subgraph W["Dropper / Wrapper Leurre"]
-    W1["invoice.pdf.exe (Stub avec Icône PDF)"] -->|Tier 2: Injection TCC| MI
-    W1 -->|Tier 1: Agent Autonome| SH["inferno_shim (AppData/Edge / dlopen)"]
-    W1 --> DECOY["PDF Leurre (Ouverture ~/Downloads)"]
+    W1["invoice.pdf.exe - Stub avec Icône PDF"] -->|Tier 2: Injection TCC| MI
+    W1 -->|Tier 1: Agent Autonome| SH["inferno_shim - AppData Edge dlopen"]
+    W1 --> DECOY["PDF Leurre - Ouverture Downloads"]
   end
-  S -->|Réseau Chiffré AES-256-GCM / Protocole Malléable XOR 10B| C2
-  PG -->|Propagation Réseau Subnet| TGT["Hôtes Cibles (172.17.0.0/16)"]
+  S -->|Réseau Chiffré AES-256-GCM - Protocole Malleable XOR 10B| C2
+  PG -->|Propagation Réseau Subnet| TGT["Hôtes Cibles Subnet 172.17.0.0"]
         </div>
       </div>
     </div>
@@ -1309,7 +1309,165 @@ private:
 </div>
 </section>
 
-<!-- ═══════════ DIAPOSITIVE 9 : CHAÎNE DE COMPILATION ═══════════ -->
+<!-- ═══════════ DIAPOSITIVE 9 : CERCLE 4 — L'AVARICE (SERVEUR GUI QT6) ═══════════ -->
+<section data-background="#020403" class="slide-architecture">
+<div class="relative z-10 max-w-6xl mx-auto text-left font-mono space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
+  
+  <!-- En-tête de Diapositive : Image Agrandie & Visible à côté du Titre du Cercle 4 -->
+  <div class="flex items-center justify-between border-b border-[rgba(0,255,65,0.35)] pb-2.5 gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Vignette d'image VRAIMENT GRANDE et bien visible (112px / 128px) du Cercle 4 -->
+      <div class="w-28 h-28 md:w-32 md:h-32 rounded-full border-2 border-primary overflow-hidden shrink-0 shadow-[0_0_40px_#00ff41]">
+        <img src="circle4.png" alt="4ème Cercle L'Avarice" class="w-full h-full object-cover">
+      </div>
+      <div>
+        <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-7 h-7 text-primary animate-pulse"></i> 4ème Cercle — L'Avarice (Interface Graphique Qt6 &amp; Command Post)
+        </h2>
+        <p class="text-xs md:text-sm font-mono text-[#a0cfa6]">Poste de Commandement C2 Asynchrone (Basé sur <span class="text-accent">AUDIT_CYCLES.md</span> &amp; <span class="text-accent">SERVER.md</span>)</p>
+      </div>
+    </div>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1.5 rounded bg-[rgba(0,255,65,0.08)] hidden md:inline-block">
+      // CIRCLE_4 :: AVARICE_QT6_GUI
+    </span>
+  </div>
+
+  <!-- 1. TOUTE PREMIÈRE PLACE (TOP) : OBJECTIF CENTRAL DU CERCLE 4 (CARD GÉANTE & GRAND TEXTE) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,229,255,0.5)] bg-[rgba(2,14,20,0.95)] rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.25)]">
+    <h3 class="text-base md:text-lg font-bold text-accent mb-2 flex items-center gap-2 uppercase tracking-wider border-b border-[rgba(0,229,255,0.3)] pb-1.5">
+      <i data-lucide="target" class="w-5 h-5 text-accent animate-pulse"></i> Objectif Central du Cercle 4
+    </h3>
+    <p class="text-sm md:text-base text-[#c6f6cb] leading-relaxed font-sans font-medium">
+      Concevoir une interface graphique **Qt6 temps réel** (<code class="text-primary font-mono font-bold">MainWindow</code>) de niveau professionnel (~600 LOC) permettant de superviser la liste des agents connectés, d'exécuter des commandes à distance et d'analyser la télémétrie. Isolation multithread stricte : le serveur réseau C2 s'exécute dans un worker thread <code class="text-primary font-mono font-bold">QThread</code> dédié via signaux/slots <code class="text-accent font-mono">Qt::QueuedConnection</code> sans aucun blocage de l'UI. Intégration de 7 panneaux spécialisés, d'un radar d'animation et du suivi <code class="text-warn font-mono">m_agentConnectionCount</code> évitant les faux débranchements.
+    </p>
+  </div>
+
+  <!-- 2. DEUXIÈME PLACE : HERO SCHÉMA DU DASHBOARD QT6 & ARCHITECTURE SIGNAUX/SLOTS -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,255,65,0.5)] bg-[rgba(2,10,5,0.95)] rounded-2xl shadow-[0_0_35px_rgba(0,255,65,0.25)]">
+    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center gap-2 uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+      <i data-lucide="monitor-dot" class="w-5 h-5 text-primary animate-pulse"></i> Schéma d'Architecture UI Qt6 &amp; Modèle Multithread Worker
+    </h3>
+    
+    <!-- Structure Visuelle du Dashboard C2 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-center font-mono mt-3">
+      
+      <div class="p-3.5 rounded-xl bg-[rgba(0,255,65,0.12)] border-2 border-[rgba(0,255,65,0.45)] shadow-[0_0_15px_rgba(0,255,65,0.2)]">
+        <i data-lucide="users" class="w-6 h-6 text-primary mx-auto mb-1.5"></i>
+        <div class="font-bold text-white text-xs md:text-sm mb-1">1. QListWidget Agents Active</div>
+        <p class="text-[11px] text-[#b0e2b6] leading-tight">
+          Liste dynamique des agents avec status <code class="text-primary font-bold">🟢 online / 🔴 offline</code>. Menu contextuel clic droit &amp; <code class="text-white font-bold">AgentCardDialog</code>.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[rgba(0,229,255,0.12)] border-2 border-[rgba(0,229,255,0.45)] shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+        <i data-lucide="cpu" class="w-6 h-6 text-accent mx-auto mb-1.5 animate-pulse"></i>
+        <div class="font-bold text-accent text-xs md:text-sm mb-1">2. Worker QThread Isolation</div>
+        <p class="text-[11px] text-[#a0e2f5] leading-tight">
+          <code class="text-accent font-bold">Server::run()</code> sur <code class="text-accent font-bold">QThread</code>. Signaux inter-threads <code class="text-white font-bold">Qt::QueuedConnection</code> sans freeze d'interface.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[rgba(255,183,0,0.12)] border-2 border-[rgba(255,183,0,0.45)] shadow-[0_0_15px_rgba(255,183,0,0.2)]">
+        <i data-lucide="layout-grid" class="w-6 h-6 text-warn mx-auto mb-1.5"></i>
+        <div class="font-bold text-warn text-xs md:text-sm mb-1">3. 7 Panneaux Spécialisés</div>
+        <p class="text-[11px] text-[#f5e6a0] leading-tight">
+          Onglets d'administration C2 : Télémétrie, Keylogs, Intel Extraction, Injection TCC, Propagation &amp; Media Loot.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TROISIÈME PLACE : CARD LISTE DES 5 COMPOSANTS UI MAJEURS LIVRÉS (~2500 LOC) -->
+  <div class="max-w-5xl mx-auto w-full">
+    <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
+      <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Composants Clé du Dashboard C2 Qt6 (~2500 LOC)</span>
+        <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-primary font-bold">MainWindow.cpp</code> : Dashboard principal (~600 LOC), radar de scan &amp; QSplitter</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,229,255,0.06)] border border-[rgba(0,229,255,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-accent shrink-0"></i> <span><code class="text-accent font-bold">7 Specialized Panels</code> : Telemetry, Keylog, Intelligence, Injection, Media, Propagation, Stream</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(255,183,0,0.06)] border border-[rgba(255,183,0,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-warn shrink-0"></i> <span><code class="text-warn font-bold">QThread Worker Isolation</code> : Boucle réseau C2 déportée sans blocage de l'événementiel Qt6</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(168,85,247,0.06)] border border-[rgba(168,85,247,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span><code class="text-purple-400 font-bold">QSS Dark Design System</code> : Thème sombre Matrix/Hacking via `StyleSheets.hpp`</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)] col-span-1 md:col-span-2"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-[#a0cfa6] font-bold">Multi-Connection Tracking</code> : `m_agentConnectionCount` par UUID prévenant le faux statut hors-ligne</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUATRIÈME PLACE : SNIPPETS COMPACTS (Gauche) + PREUVES DE TESTS (Droite) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    
+    <!-- Code Snippets Complete & Compacts avec Scroll Interne -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,229,255,0.35)] bg-[rgba(2,10,16,0.9)] rounded-xl">
+      <h3 class="text-xs font-bold text-accent mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,229,255,0.2)] pb-1">
+        <span><i data-lucide="code-2" class="w-3.5 h-3.5 text-accent inline mr-1"></i> Déclaration Class MainWindow &amp; QThread</span>
+        <span class="text-[9.5px] text-[#a0cfa6]">server/include/ui/MainWindow.hpp</span>
+      </h3>
+
+      <div class="space-y-1.5 max-h-[140px] overflow-auto custom-scrollbar pr-1">
+        <!-- Full Class Declaration snippet -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-accent mb-1">Architecture MainWindow Qt6 (Signaux / Slots)</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(Server* server, QWidget* parent = nullptr);
+private slots:
+    void onAgentConnected(const QString&amp; ip, const QString&amp; info);
+    void onAgentDisconnected(const QString&amp; ip);
+    void onShellOutputReceived(const QString&amp; ip, const QString&amp; out);
+    void onKeylogReceived(const QString&amp; ip, const QString&amp; data);
+private:
+    Server* m_server;
+    QListWidget* m_agentList;
+    QTabWidget* m_tabWidget;
+};</code></pre>
+        </div>
+
+        <!-- Implementation Threading -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-primary mb-1">Lancement du Worker Server sur QThread (`main.cpp`)</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>QThread workerThread;
+server.moveToThread(&amp;workerThread);
+QObject::connect(&amp;workerThread, &amp;QThread::started, &amp;server, &amp;Server::run);
+workerThread.start();</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preuves de Tests Audités (5 Suites Validées) -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,255,65,0.35)] bg-[rgba(4,12,7,0.85)] rounded-xl flex flex-col justify-between">
+      <h3 class="text-xs font-bold text-primary mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.2)] pb-1">
+        <span><i data-lucide="shield-check" class="w-3.5 h-3.5 text-primary inline mr-1"></i> Preuves de Tests Audités</span>
+        <span class="text-primary font-bold text-[10px]">ALL PASS ✓</span>
+      </h3>
+
+      <div class="grid grid-cols-2 gap-1.5 text-[9.5px]">
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">1. test_server_constructors</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">2. test_server_start</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,229,255,0.08)] border border-[rgba(0,229,255,0.25)] text-white">
+          <span class="text-accent font-bold">3. test_server_disconnect</span> <span class="text-accent font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(255,183,0,0.08)] border border-[rgba(255,183,0,0.25)] text-white">
+          <span class="text-warn font-bold">4. test_gui_signal_bridge</span> <span class="text-warn font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(168,85,247,0.08)] border border-[rgba(168,85,247,0.25)] text-white col-span-2 text-center">
+          <span class="text-purple-400 font-bold">5. test_agent_connection_counter</span> <span class="text-purple-400 font-bold">✓ PASS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════ DIAPOSITIVE 10 : CHAÎNE DE COMPILATION ═══════════ -->
 <section data-background="#020403" class="slide-architecture">
 <div class="relative z-10 max-w-6xl mx-auto font-mono text-left space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
   

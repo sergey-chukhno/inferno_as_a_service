@@ -1635,7 +1635,180 @@ ON CONFLICT (uuid) DO UPDATE SET
 </div>
 </section>
 
-<!-- ═══════════ DIAPOSITIVE 11 : CHAÎNE DE COMPILATION ═══════════ -->
+<!-- ═══════════ DIAPOSITIVE 11 : CERCLE 6 — L'HÉRÉSIE (INTELLIGENCE ANALYSIS & DATA EXTRACTION) ═══════════ -->
+<section data-background="#020403" class="slide-architecture">
+<div class="relative z-10 max-w-6xl mx-auto text-left font-mono space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
+  
+  <!-- En-tête de Diapositive : Image Agrandie & Visible à côté du Titre du Cercle 6 -->
+  <div class="flex items-center justify-between border-b border-[rgba(0,255,65,0.35)] pb-2.5 gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Vignette d'image VRAIMENT GRANDE et bien visible (112px / 128px) du Cercle 6 -->
+      <div class="w-28 h-28 md:w-32 md:h-32 rounded-full border-2 border-primary overflow-hidden shrink-0 shadow-[0_0_40px_#00ff41]">
+        <img src="circle6.png" alt="6ème Cercle L'Hérésie" class="w-full h-full object-cover">
+      </div>
+      <div>
+        <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+          <i data-lucide="brain" class="w-7 h-7 text-primary animate-pulse"></i> 6ème Cercle — L'Hérésie (Intelligence Analysis &amp; Data Extraction)
+        </h2>
+        <p class="text-xs md:text-sm font-mono text-[#a0cfa6]">Analyse Forensic temps réel &amp; Extraction Automatique (Basé sur <span class="text-accent">AUDIT_CYCLES.md</span>)</p>
+      </div>
+    </div>
+    <span class="font-mono text-xs text-primary/80 border border-[rgba(0,255,65,0.4)] px-3 py-1.5 rounded bg-[rgba(0,255,65,0.08)] hidden md:inline-block">
+      // CIRCLE_6 :: HERESY_INTEL_ANALYSIS
+    </span>
+  </div>
+
+  <!-- 1. TOUTE PREMIÈRE PLACE (TOP) : OBJECTIF CENTRAL DU CERCLE 6 (CARD GÉANTE & GRAND TEXTE) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,229,255,0.5)] bg-[rgba(2,14,20,0.95)] rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.25)]">
+    <h3 class="text-base md:text-lg font-bold text-accent mb-2 flex items-center gap-2 uppercase tracking-wider border-b border-[rgba(0,229,255,0.3)] pb-1.5">
+      <i data-lucide="target" class="w-5 h-5 text-accent animate-pulse"></i> Objectif Central du Cercle 6
+    </h3>
+    <p class="text-sm md:text-base text-[#c6f6cb] leading-relaxed font-sans font-medium">
+      Concevoir un pipeline d'analyse de données forensic en temps réel (<code class="text-primary font-mono font-bold">IntelAnalysisService</code>) capable de transformer le flux brut de frappes clavier et de télémétrie en **données d'intelligence classifiées**. Filtrage des effacements Backspace pour reconstituerfidèlement les frappes, extraction d'emails RFC, numéros de téléphone avec élimination des faux-positifs, détection des identifiants/mots de passe par heuristique contextuelle <code class="text-accent font-mono">[TAB]credential[ENTER]</code>, validation stricte des cartes bancaires par **Algorithme de Luhn** et déduplication intelligente des sous-chaînes.
+    </p>
+  </div>
+
+  <!-- 2. DEUXIÈME PLACE : HERO SCHÉMA DU PIPELINE FORENSIC (DATA PIPELINE FLOW) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,255,65,0.5)] bg-[rgba(2,10,5,0.95)] rounded-2xl shadow-[0_0_35px_rgba(0,255,65,0.25)]">
+    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center gap-2 uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+      <i data-lucide="workflow" class="w-5 h-5 text-primary animate-pulse"></i> Schéma du Pipeline d'Analyse &amp; Moteurs d'Extraction
+    </h3>
+    
+    <!-- Visual Pipeline Flow Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 text-center font-mono mt-3">
+      
+      <div class="p-3 rounded-xl bg-[rgba(0,255,65,0.1)] border border-[rgba(0,255,65,0.4)]">
+        <i data-lucide="keyboard" class="w-5 h-5 text-primary mx-auto mb-1"></i>
+        <div class="font-bold text-white text-xs mb-1">1. Keylog Buffer</div>
+        <p class="text-[10.5px] text-[#b0e2b6] leading-tight">
+          Flux brut PONG ➔ Filtrage des touches <code class="text-primary font-bold">Backspace [0x08]</code>
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(0,229,255,0.1)] border border-[rgba(0,229,255,0.4)]">
+        <i data-lucide="mail" class="w-5 h-5 text-accent mx-auto mb-1"></i>
+        <div class="font-bold text-accent text-xs mb-1">2. Regex Email</div>
+        <p class="text-[10.5px] text-[#a0e2f5] leading-tight">
+          Regex RFC-compliant ➔ Capture adresses email valides
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(255,183,0,0.1)] border border-[rgba(255,183,0,0.4)]">
+        <i data-lucide="credit-card" class="w-5 h-5 text-warn mx-auto mb-1"></i>
+        <div class="font-bold text-warn text-xs mb-1">3. Luhn Algorithm</div>
+        <p class="text-[10.5px] text-[#f5e6a0] leading-tight">
+          Somme de contrôle Luhn ➔ Validation cartes bancaires
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(168,85,247,0.1)] border border-[rgba(168,85,247,0.4)]">
+        <i data-lucide="key-round" class="w-5 h-5 text-purple-400 mx-auto mb-1"></i>
+        <div class="font-bold text-purple-300 text-xs mb-1">4. Heuristique Pass</div>
+        <p class="text-[10.5px] text-purple-200 leading-tight">
+          Séquence <code class="text-purple-400 font-bold">[TAB]pass[ENTER]</code> ➔ Capture identifiants
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.4)]">
+        <i data-lucide="database" class="w-5 h-5 text-red-400 mx-auto mb-1"></i>
+        <div class="font-bold text-red-300 text-xs mb-1">5. Substring Dedup</div>
+        <p class="text-[10.5px] text-red-200 leading-tight">
+          Fusion dynamique sub-strings ➔ Notification UI <code class="text-red-400 font-bold">intelligenceUpdated</code>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TROISIÈME PLACE : CARD LISTE DES 5 MOTEURS D'EXTRACTION LIVRÉS (~1500 LOC) -->
+  <div class="max-w-5xl mx-auto w-full">
+    <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
+      <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Moteurs d'Intelligence &amp; Modèles Regex (~1500 LOC)</span>
+        <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-primary font-bold">IntelAnalysisService.cpp</code> : Singleton d'analyse, dispatching des paquets &amp; historique</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,229,255,0.06)] border border-[rgba(0,229,255,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-accent shrink-0"></i> <span><code class="text-accent font-bold">Luhn Validator (`Analysis.cpp`)</code> : Validation mathématique modulo 10 pour numéros de cartes</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(255,183,0,0.06)] border border-[rgba(255,183,0,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-warn shrink-0"></i> <span><code class="text-warn font-bold">Phone Filter Engine</code> : Élimination stricte des faux-positifs (timestamps, adresses IP, dates)</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(168,85,247,0.06)] border border-[rgba(168,85,247,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span><code class="text-purple-400 font-bold">Password Sequence Detector</code> : Heuristique sur les formulaires de connexion Web/OS</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)] col-span-1 md:col-span-2"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-[#a0cfa6] font-bold">Backspace Reconstitution</code> : Algorithme de pile reconstituant le texte édité en temps réel</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUATRIÈME PLACE : SNIPPETS COMPACTS (Gauche) + PREUVES DE TESTS (Droite) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    
+    <!-- Code Snippets Complete & Compacts avec Scroll Interne -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,229,255,0.35)] bg-[rgba(2,10,16,0.9)] rounded-xl">
+      <h3 class="text-xs font-bold text-accent mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,229,255,0.2)] pb-1">
+        <span><i data-lucide="code-2" class="w-3.5 h-3.5 text-accent inline mr-1"></i> Algorithme de Luhn &amp; Backspace Reconstitution</span>
+        <span class="text-[9.5px] text-[#a0cfa6]">server/src/services/Analysis.cpp</span>
+      </h3>
+
+      <div class="space-y-1.5 max-h-[140px] overflow-auto custom-scrollbar pr-1">
+        <!-- Luhn Algorithm snippet -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-accent mb-1">Validation Somme de Contrôle Luhn</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>bool validateLuhn(const std::string&amp; number) {
+    int sum = 0; bool alternate = false;
+    for (int i = number.length() - 1; i &gt;= 0; --i) {
+        int n = number[i] - '0';
+        if (alternate) { n *= 2; if (n &gt; 9) n -= 9; }
+        sum += n; alternate = !alternate;
+    }
+    return (sum % 10 == 0);
+}</code></pre>
+        </div>
+
+        <!-- Backspace Reconstitution snippet -->
+        <div class="p-2 rounded bg-[rgba(0,0,0,0.6)] border border-[rgba(0,229,255,0.2)]">
+          <div class="text-[9px] font-bold text-primary mb-1">Reconstitution Keystroke (`filterBackspaces`)</div>
+          <pre class="text-[8.5px] text-white/90 font-mono leading-tight"><code>std::string filterBackspaces(const std::string&amp; input) {
+    std::string result;
+    for (char c : input) {
+        if (c == '\b' || c == 0x7F) { if (!result.empty()) result.pop_back(); }
+        else { result.push_back(c); }
+    }
+    return result;
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preuves de Tests Audités (5 Suites Validées) -->
+    <div class="glass-panel p-3.5 border border-[rgba(0,255,65,0.35)] bg-[rgba(4,12,7,0.85)] rounded-xl flex flex-col justify-between">
+      <h3 class="text-xs font-bold text-primary mb-2 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.2)] pb-1">
+        <span><i data-lucide="shield-check" class="w-3.5 h-3.5 text-primary inline mr-1"></i> Preuves de Tests Audités (analysis_test)</span>
+        <span class="text-primary font-bold text-[10px]">ALL PASS ✓</span>
+      </h3>
+
+      <div class="grid grid-cols-2 gap-1.5 text-[9.5px]">
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">1. Luhn Algorithm Validation</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,255,65,0.08)] border border-[rgba(0,255,65,0.25)] text-white">
+          <span class="text-primary font-bold">2. Regex Extraction Engines</span> <span class="text-primary font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(0,229,255,0.08)] border border-[rgba(0,229,255,0.25)] text-white">
+          <span class="text-accent font-bold">3. Backspace Filtering</span> <span class="text-accent font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(255,183,0,0.08)] border border-[rgba(255,183,0,0.25)] text-white">
+          <span class="text-warn font-bold">4. Chronological Keystroke Recon</span> <span class="text-warn font-bold">✓ PASS</span>
+        </div>
+        <div class="p-1.5 rounded bg-[rgba(168,85,247,0.08)] border border-[rgba(168,85,247,0.25)] text-white col-span-2 text-center">
+          <span class="text-purple-400 font-bold">5. Substring Deduplication &amp; Signal Dispatch</span> <span class="text-purple-400 font-bold">✓ PASS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════ DIAPOSITIVE 12 : CHAÎNE DE COMPILATION ═══════════ -->
 <section data-background="#020403" class="slide-architecture">
 <div class="relative z-10 max-w-6xl mx-auto font-mono text-left space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
   

@@ -183,6 +183,14 @@ export function animateSlide(slide) {
       }, index * 160);
     }
   });
+
+  // Contrôle automatique de la vidéo de la Slide Démo (Lecture unique une seule fois sans boucle)
+  const video = slide.querySelector('#demo-video-player');
+  if (video) {
+    video.currentTime = 0;
+    video.removeAttribute('loop');
+    video.play().catch(e => console.warn('Demo video play handling:', e));
+  }
 }
 
 // Controlleur de la Séquence Cinématique à 3 Scènes

@@ -397,7 +397,7 @@
     <!-- 2. Carte Dédiée au Tableau des Composants Réels du Projet -->
     <div class="glass-panel p-4 border border-[rgba(0,229,255,0.35)] bg-[rgba(4,12,18,0.85)] shadow-[0_0_20px_rgba(0,229,255,0.12)]">
       <h3 class="text-sm font-mono text-accent font-bold mb-2.5 flex items-center gap-2 border-b border-[rgba(0,229,255,0.2)] pb-1.5 uppercase tracking-wider">
-        <i data-lucide="box" class="w-4 h-4 text-accent animate-pulse"></i> Arborescence Project
+        <i data-lucide="box" class="w-4 h-4 text-accent animate-pulse"></i> Arborescence du Projet
       </h3>
       <div class="overflow-x-auto custom-scrollbar">
         <table class="w-full text-xs font-mono border-collapse">
@@ -539,7 +539,7 @@ flowchart TB
           </div>
 
           <div class="ci-step-card-4 p-2 rounded bg-[rgba(0,229,255,0.12)] border border-[rgba(0,229,255,0.5)] transition">
-            <i data-lucide="github" class="w-4 h-4 text-accent mx-auto mb-1"></i>
+            <i data-lucide="workflow" class="w-4 h-4 text-accent mx-auto mb-1"></i>
             <div class="font-bold text-white text-[11px]">4. GitHub Actions</div>
             <div class="text-[9px] text-accent mt-0.5">Linux / Mac / Win</div>
           </div>
@@ -877,7 +877,7 @@ assert(MachInjector::verifyTCCPerms(appPath));</code></pre>
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Éléments Livrés de l'Architecture Réseau (~500 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Éléments Livrés de l'Architecture Réseau</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -1012,8 +1012,13 @@ void Socket::close() noexcept {
 
   <!-- 2. DEUXIÈME PLACE : HERO SCHÉMA DU PROTOCOLE BINAIRE MALLEABLE (GRAND & LISIBLE) -->
   <div class="glass-panel p-5 border-2 border-[rgba(0,255,65,0.5)] bg-[rgba(2,10,5,0.95)] rounded-2xl shadow-[0_0_35px_rgba(0,255,65,0.25)]">
-    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center gap-2 uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-      <i data-lucide="layers" class="w-5 h-5 text-primary animate-pulse"></i> Schéma de Format Réseau (Wire Format) : Malleable C2 vs Legacy
+    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+      <span class="flex items-center gap-2">
+        <i data-lucide="layers" class="w-5 h-5 text-primary animate-pulse"></i> Schéma de Format Réseau (Wire Format) : Malleable C2 vs Legacy
+      </span>
+      <a href="opcodes_diagram.html" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-accent hover:text-white border border-[rgba(0,229,255,0.5)] px-3 py-1.5 rounded bg-[rgba(0,229,255,0.15)] shadow-[0_0_10px_rgba(0,229,255,0.2)] flex items-center gap-1.5 transition hover:scale-105 cursor-pointer">
+        <i data-lucide="external-link" class="w-4 h-4"></i> Ouvrir le Schéma Complet des Opcodes dans un Nouvel Onglet ↗
+      </a>
     </h3>
     
     <!-- Étape par Étape du Format Réseau Malleable avec Grand Texte Lisible -->
@@ -1050,7 +1055,7 @@ void Socket::close() noexcept {
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Éléments Livrés du Protocole Binaire (~1200 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Éléments Livrés du Protocole Binaire</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -1220,7 +1225,7 @@ public:
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Sous-Systèmes Majeurs de l'Agent Offensif (~3500 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Sous-Systèmes Majeurs de l'Agent Offensif</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -1382,11 +1387,11 @@ private:
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Composants Clé du Dashboard C2 Qt6 (~2500 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Composants Clé du Dashboard C2 Qt6</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
-        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-primary font-bold">MainWindow.cpp</code> : Dashboard principal (~600 LOC), radar de scan &amp; QSplitter</span></div>
+        <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-primary shrink-0"></i> <span><code class="text-primary font-bold">MainWindow.cpp</code> : Dashboard principal, radar de scan &amp; QSplitter</span></div>
         <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(0,229,255,0.06)] border border-[rgba(0,229,255,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-accent shrink-0"></i> <span><code class="text-accent font-bold">7 Specialized Panels</code> : Telemetry, Keylog, Intelligence, Injection, Media, Propagation, Stream</span></div>
         <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(255,183,0,0.06)] border border-[rgba(255,183,0,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-warn shrink-0"></i> <span><code class="text-warn font-bold">QThread Worker Isolation</code> : Boucle réseau C2 déportée sans blocage de l'événementiel Qt6</span></div>
         <div class="flex items-center gap-2 p-1.5 rounded bg-[rgba(168,85,247,0.06)] border border-[rgba(168,85,247,0.25)]"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span><code class="text-purple-400 font-bold">QSS Dark Design System</code> : Thème sombre Matrix/Hacking via `StyleSheets.hpp`</span></div>
@@ -1556,7 +1561,7 @@ workerThread.start();</code></pre>
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Piliers Forensic de la Couche Base de Données (~1800 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Piliers Forensic de la Couche Base de Données</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -1724,7 +1729,7 @@ ON CONFLICT (uuid) DO UPDATE SET
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Moteurs d'Intelligence &amp; Modèles Regex (~1500 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Moteurs d'Intelligence &amp; Modèles Regex</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -1881,7 +1886,7 @@ ON CONFLICT (uuid) DO UPDATE SET
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Abstractions Clé Multi-OS Complètement Implémentées (~3200 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Abstractions Clé Multi-OS Complètement Implémentées</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -2044,7 +2049,7 @@ ON CONFLICT (uuid) DO UPDATE SET
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Sous-Systèmes d'Évasion &amp; Furtivité Complètement Audités (~3800 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Sous-Systèmes d'Évasion &amp; Furtivité Complètement Audités</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
@@ -2204,7 +2209,7 @@ pfnNtAllocateVirtualMemory NtAlloc = (pfnNtAllocateVirtualMemory)
   <div class="max-w-5xl mx-auto w-full">
     <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
       <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
-        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Piliers du Mouvement Latéral &amp; Déploiement (~1600 LOC)</span>
+        <span><i data-lucide="package-check" class="w-5 h-5 text-primary inline mr-1.5"></i> 5 Piliers du Mouvement Latéral &amp; Déploiement</span>
         <span class="text-xs md:text-sm text-accent font-bold">100% CONFORME ✓</span>
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">

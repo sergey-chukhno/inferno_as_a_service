@@ -600,3 +600,229 @@ Phase 10 (AI & architecture)
 | 4 | **6A** | Direct syscalls | ~3 days | Medium — bypasses EDR userland hooks |
 | 5 | **6B** | Polymorphic sleep | ~2 days | Medium — defeats memory scanners |
 | 6 | **5B** | mTLS 1.3 | ~2 days | Medium — prevents traffic inspection |
+
+---
+
+# Appendix — Status Audit & Recovery Plans (2026 Review)
+
+> This appendix records a 2026 technical review of the roadmap: (A) an audit of
+> items still not implemented, (B) detailed recovery plans for the three problem
+> areas identified during testing — Windows code injection, screen/camera capture,
+> and HTTP/2 transport — and (C) proposed additions drawn from 2026 offensive
+> security best practices. All items are grounded in the actual codebase and
+> documented limitations (see `DEV-LOG.md`, `docs/HTTP2_TRANSPORT.md`,
+> `docs/TESTING.md`). Nothing here is fabricated.
+
+---
+
+## Section A — Status Audit: Roadmap Items Not Yet Implemented
+
+The table below lists every roadmap item still outstanding, grouped by phase, with
+the source of the gap where relevant.
+
+| Phase | Item | Status | Gap source |
+|---|---|---|---|
+| P1 | macOS hybrid process enumeration (fallback for ~25% "Access Denied" PIDs) | ❌ Pending | ROADMAP Phase 1 |
+| P3 | Mach-O packer support (packer currently PE-only) | ❌ Pending — **reconsider** | DEV-LOG Phase 3 "Deferred: Item 3" |
+| P5 | mTLS 1.3 (mutual TLS, X25519, pinned certs) | ❌ Not started | ROADMAP Phase 5 |
+| P5 | AEAD ChaCha20-Poly1305 | ❌ Not started | ROADMAP Phase 5 |
+| P5 | WebSocket tunnel transport | ❌ Not started | ROADMAP Phase 5 |
+| P5 | DNS tunneling transport | ❌ Not started | ROADMAP Phase 5 |
+| P5A | HTTP/2 live roundtrip test (H1/H4/H10) | ⚠️ Deferred | HTTP2_TRANSPORT.md §Known Issues |
+| P5A | HTTP/2 multi-agent support (H5) | ⚠️ Deferred | DEV-LOG Phase 5A DoD |
+| P5A | **SSL_ERROR_SSL after 1–2 exchanges** (heartbeat on closed stream) | ❌ Unfixed | HTTP2_TRANSPORT.md §Known Issues |
+| P5A | `sendToH2Client` failure iteration (multi-IP) | ❌ Unfixed | HTTP2_TRANSPORT.md §Known Issues |
+| P5A | JA4 / BoringSSL / utls fingerprint match | ❌ Deferred | DEV-LOG Phase 5A |
+| P6 | Direct/indirect syscalls (bypass ntdll hooks) | ❌ Not started | ROADMAP Phase 6 |
+| P6 | BOF loader (in-memory COFF execution) | ❌ Not started | ROADMAP Phase 6 |
+| P6 | Polymorphic sleep encryption (Ekko/Foliage-style) | ❌ Not started | ROADMAP Phase 6B |
+| P7 | Evasive propagation v2 (WMI/WMIC, DCOM, schtasks, PsExec-style) | ❌ Not started | ROADMAP Phase 7 |
+| P7 | Screenshots fuel lateral movement (creds from desktop) | ❌ Not started | ROADMAP Phase 7 |
+| P8 | Ed25519 agent handshake + challenge-response | ❌ Not started | ROADMAP Phase 8 |
+| P8 | TPM / Secure Enclave key storage | ❌ Not started — lower priority | ROADMAP Phase 8 |
+| P8 | WMI event subscription persistence | ❌ Not started | ROADMAP Phase 8 |
+| P8 | COM hijack persistence | ❌ Not started | ROADMAP Phase 8 |
+| P9 | Teamserver: gRPC/WebSocket gateway, RBAC, audit log | ❌ Not started | ROADMAP Phase 9 |
+| P10 | Kafka/ClickHouse pipeline, YARA rules, LLM extraction, DI, ML profiling | ❌ Not started | ROADMAP Phase 10 |
+| P4B.5 | API call stack spoofing (Moonwalk++/Draugr) | ❌ Deferred | DEV-LOG 4B.5-C |
+| P4D | macOS camera (`AVCaptureSession`) | ❌ Deferred | ROADMAP Phase 4D |
+| P4D | Linux screenshot (X11/Wayland) | ❌ Not started | ROADMAP Phase 4D |
+| P4D | Linux camera (V4L2) | ❌ Not started | ROADMAP Phase 4D |
+
+### Audit corrections (from the 2026 review)
+
+**P1 — process enumeration fallback chain.** The existing `ProcessProfiler`
+already uses `proc_listpids()` + `proc_name()` (libproc). The open item is only the
+fallback for the ~25% of PIDs that return "Access Denied". `ps` is a high-interaction
+shell syscall that EDRs monitor. Use, in order:
+1. `proc_pidinfo` (libproc) — primary fallback
+2. `sysctl` interface (`KERN_PROC`) — secondary
+3. `ps -p PID1,PID2,... -o pid,comm` — **last resort only**
+
+**P3 — Mach-O packer: reconsider.** A Mach-O packer is not a simple port of the PE
+packer: the loader differs, code signing is mandatory, and there is no TLS-callback
+equivalent on macOS. The project already has working `DYLD_INSERT_LIBRARIES` injection
+(`MachInjector`). The pragmatic alternative is **dyld interposition** or
+**`LC_LOAD_DYLIB` injection** — the macOS analogue of the Windows techniques already
+mastered. Downgrade the full Mach-O packer to a stretch goal.
+
+---
+
+## Section B — Recovery Plans (Problem Areas)
+
+### B.1 — Windows Code Injection (Reflective Chain)
+
+**Current state (all complete):** reflective DLL loader (`ReflectiveLoader.cpp`),
+NT API injection (`NtApi.cpp`), execution-only injection, embedded XOR-encrypted DLL
+(`EmbeddedDll.hpp`), PEB environment patching, minimal access masks. The remaining
+detection surface is:
+
+| Gap | Fix | Why |
+|---|---|---|
+| ntdll userland hooks on resolved `NtXxx` pointers | **Indirect syscalls** — jump into the `syscall` instruction inside ntdll (Havoc-style), not a bare `syscall` from non-ntdll code | EDRs flag the "direct syscall" pattern via stack traces; indirect keeps the return address inside ntdll |
+| Static 35-byte shellcode stub | **Polymorphic stub generator** — randomize instructions, registers, and junk bytes per build | Defeats signature-based detection of the stub itself |
+| Mapped module visible to VAD/ETW | **Module stomping** — overwrite a legitimate loaded module's memory with the payload | Bypasses Virtual Address Descriptor and Event Tracing for Windows scans |
+| Payload plaintext in memory during sleep | **Sleep obfuscation** (Ekko/Foliage-style) — encrypt agent memory during sleep cycles | Memory scanners see ciphertext, not shellcode |
+| Call stack exposes the injected thread | **Call-stack spoofing** (Draugr/SilentMoonwalk) | Hides the true syscall origin from stack-walking EDRs — **must be tested on CET-enabled hosts** (hardware shadow stacks make it detectable) |
+| EDR telemetry sources | **ETW / AMSI patching** | AMSI/ETW are primary Windows telemetry channels (follow-on) |
+
+**Ordered implementation plan:**
+
+1. **Indirect syscalls** — `client/src/NtApi.cpp`, `client/include/NtApi.hpp`. Add a
+   syscall-address resolver that locates the `syscall` instruction within each ntdll
+   export and jumps to it. Acceptance: injection completes while EDR userland hooks
+   on `NtOpenProcess`/`NtAllocateVirtualMemory` are present (verified in lab).
+2. **Sleep obfuscation** — `client/src/Agent.cpp`. Encrypt the agent's working set
+   during the reconnect/sleep backoff with a per-cycle key; restore on wake.
+   Acceptance: a memory dump during sleep yields no recognizable agent bytes.
+3. **Polymorphic stub generator** — `ReflectiveLoader.cpp` shellcode stub. Build-time
+   script randomizes register allocation and inserts junk. Acceptance: two builds
+   produce different stub bytes.
+4. **Module stomping** — `WindowsInjector.cpp`, `ReflectiveLoader.cpp`. Map the payload
+   over an existing signed module's RX region instead of fresh `VirtualAlloc`.
+   Acceptance: no new VAD entries detectable; ETW image-load events unchanged.
+5. **Call-stack spoofing** — `ReflectiveLoader.cpp`. Spoof return addresses so EDR
+   stack walks land in `BaseThreadInitThunk`. Acceptance: stack-walk shows benign frames;
+   **CET-enabled test required**.
+6. **ETW / AMSI patch** — `client/src/NtApi.cpp` (+ new patch module). Neutralize
+   `EtwEventWrite` and the AMSI scan buffer. Acceptance: script/string payloads no
+   longer generate ETW telemetry in a lab EDR.
+
+---
+
+### B.2 — Screen Capture & Camera
+
+**Current state:**
+
+| Platform | Capability | Status |
+|---|---|---|
+| Windows | Screenshot (DXGI → BitBlt, GDI+ JPEG) | ✅ Complete |
+| Windows | Camera (MediaFoundation, browser-gated) | ✅ Complete |
+| macOS | Screenshot (TCC grant + `CGDisplayCreateImage`) | ✅ Complete |
+| macOS | Camera (`AVCaptureSession`) | ❌ Deferred |
+| Linux | Screenshot | ❌ Not started |
+| Linux | Camera | ❌ Not started |
+
+**Ordered implementation plan:**
+
+1. **macOS camera** — `client/src/CameraCapture.mm` (new). Implement
+   `AVCaptureSession` single-frame capture inside the **injected dylib**, which
+   inherits the host process's TCC permissions (the correct approach rather than
+   requesting permissions from the agent).
+2. **macOS 13+ TCC** — the direct TCC DB write is SIP-blocked on macOS 13+ (already
+   graceful-degrades in `EntitlementScanner`). Rely on the injected host's inherited
+   permissions for capture; keep the grant button as a macOS 11–12 convenience only.
+3. **Linux screenshot (X11)** — `client/src/ScreenCaptureLinux.cpp` (new). Use
+   `XGetImage` / XShm, and consider `libxcb` / `Xfixes` for cursor overlay.
+4. **Linux screenshot (Wayland)** — use the `xdg-desktop-portal` D-Bus interface
+   (portal is the only supported capture path on Wayland).
+5. **Linux camera** — `client/src/CameraCaptureLinux.cpp` (new). V4L2 `/dev/video*`
+   via `VIDIOC_*` ioctls; reuse the existing NV12→BGRA→JPEG pipeline.
+6. **Interval capture mode** — extend `SCREENSHOT_REQ` with a repeat/interval field so
+   the operator can request periodic captures (bandwidth-conscious).
+7. **Metadata enrichment** — attach the active window title / owning process to each
+   capture (forensic value for intelligence gathering).
+8. **Clipboard capture** — add a `CLIPBOARD_GET` capability to complement screenshots
+   (small, high-value intelligence payload).
+
+---
+
+### B.3 — HTTP/2 Transport
+
+**Current state:** TLS 1.3 + Chrome 120 fingerprint (`TlsTransport`), `Http2Client`
+/ `Http2Server` via nghttp2, 13/14 contract tests passing. Open defects:
+
+- **SSL_ERROR_SSL after 1–2 exchanges** — the 5s heartbeat PING calls
+  `sendToHttp2Client`, which responds on `last_stream_id`; when the heartbeat fires
+  between exchanges that stream is already closed, corrupting the nghttp2 session
+  and cascading to an SSL protocol error.
+- **CONTINUATION-frame / HPACK desync** risk after a stream reset.
+- **`sendToH2Client`** does not iterate clients / check send results (multi-IP).
+- **H5 (multi-agent)** and **live roundtrip test (H1/H4/H10)** deferred.
+
+**Ordered implementation plan:**
+
+1. **Track open streams per client** — `server/src/network/Http2Server.cpp`. Maintain
+   a set of live stream IDs; only `nghttp2_submit_response` on active streams. Skip
+   (or queue) heartbeat/command sends when no stream is open.
+2. **Agent-side periodic polling** — `client/src/Http2Client.cpp`. The agent POSTs an
+   empty keepalive every N seconds; the server piggybacks queued commands in the
+   response. This is the standard pattern for server-initiated messages over HTTP/2
+   and removes the closed-stream hazard entirely.
+3. **Fix `sendToH2Client`** — `server/src/network/server.cpp`. Iterate all HTTP/2
+   clients, check the enqueue result, continue on failure (mirror the TCP path).
+4. **Pin nghttp2 ≥ 1.68.1** — a patched version addressing known nghttp2
+   vulnerabilities (one stops reading data after `nghttp2_session_terminate_session`,
+   another is a request-smuggling issue). Require this minimum in CI and
+   `CMakeLists.txt` detection. *(Exact CVE IDs intentionally not cited here.)*
+5. **CONTINUATION / HPACK desync handling** — keep the HPACK context in sync even
+   after a stream is reset; reject oversized CONTINUATION sequences per RFC 7540.
+6. **Live roundtrip test fixture** — `tests/http2_transport_test.cpp`. Add an
+   in-process loopback fixture so `test_http2_roundtrip` runs (DoD H1/H4/H10).
+7. **Multi-agent (H5)** — add a 10-concurrent-client HTTP/2 test once the polling
+   model is stable.
+
+---
+
+## Section C — 2026 Best-Practice Additions (Proposed / Pending Review)
+
+The following capabilities are **proposed additions**, not yet committed. They are
+grouped by the 2026 evaluation priority and mapped to a 4-phase rollout.
+
+### Priority table
+
+| Priority | Technique | Rationale |
+|---|---|---|
+| **Critical** | Sleep obfuscation | Memory scanning is the primary EDR detection vector — table stakes in 2026 |
+| **Critical** | Indirect syscalls | Direct syscalls are increasingly detected; indirect is the modern standard |
+| **High** | ETW / AMSI patching | Primary Windows telemetry sources; patching is essential for stealth |
+| **High** | Call-stack spoofing | SilentMoonwalk / Draugr are now standard; CET caveat applies |
+| **Medium** | SMB / named-pipe peer C2 | Lifeline under strict egress filtering |
+| **Medium** | DoH + WebSocket + QUIC transports | Blend with legitimate traffic; bypass simple filters |
+| **Medium** | Module stomping | Stealthier alternative to reflective injection |
+| **Medium** | Token impersonation | Essential for lateral movement and privilege escalation |
+| **Low** | Clipboard + active-window capture | Intelligence gathering |
+| **Low** | OCR / LLM intelligence | Forward-looking: extract data from screenshots |
+| **Low** | Browser-credential harvesting | High value, high risk — via existing browser injection |
+| **Low** | Signed-LOLBin abuse | Bypass application whitelisting with Microsoft-signed binaries |
+| **Low** | Log tampering | Cover tracks on the target (forensic countermeasure) |
+
+### Phased rollout plan
+
+| Phase | Scope | Items |
+|---|---|---|
+| **Phase 1 — Core C2 & Evasion** | Minimal viable 2026 C2 | Finish HTTP/2 transport (Section B.3), indirect syscalls, sleep obfuscation |
+| **Phase 2 — Operational** | Production tooling | BOF loader (reference: `coff_parser`), module stomping, teamserver / data pipeline |
+| **Phase 3 — Advanced** | Full platform | Lateral movement (P7), persistence hardening (P8), macOS/Linux camera + screenshots |
+| **Phase 4 — Polish** | Hardening | Call-stack spoofing, ETW/AMSI patching, DoH/WebSocket/QUIC transports |
+
+### Principles (adopted from the 2026 review)
+
+- **Quality over quantity.** Five rock-solid, evasive features beat fifty buggy ones.
+  Each phase ships fully working and tested before the next begins.
+- **Threat-model the adversary.** Tier-1 EDRs (CrowdStrike, SentinelOne) require the
+  full advanced-technique suite; Tier-2 EDRs may be bypassed with fewer. Prioritize
+  the techniques relevant to the actual target tier.
+- **Test relentlessly.** Validate every evasion feature in a lab against a modern EDR.
+  Call-stack spoofing and sleep obfuscation in particular must be verified on
+  CET-enabled and current-generation hardware.

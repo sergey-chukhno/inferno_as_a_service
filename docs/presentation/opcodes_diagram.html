@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inferno C2 — Matrice des Opcodes du Protocole Binaire</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.344.0/font/lucide.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020403;
+      --panel: #06110a;
+      --primary: #00ff41;
+      --accent: #00e5ff;
+      --warn: #ffb700;
+      --purple: #a855f7;
+      --border: rgba(0, 255, 65, 0.4);
+    }
+    body {
+      background-color: var(--bg);
+      color: #ffffff;
+      font-family: 'Share Tech Mono', monospace, sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    header {
+      width: 100%;
+      max-width: 1800px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+    }
+    h1 {
+      color: #ffffff;
+      font-size: 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      color: #a0cfa6;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .zoom-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-zoom {
+      background: rgba(0, 255, 65, 0.12);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-zoom:hover {
+      background: var(--primary);
+      color: #000000;
+      box-shadow: 0 0 15px var(--primary);
+    }
+    .zoom-level {
+      font-size: 14px;
+      color: var(--accent);
+      min-width: 60px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .diagram-viewport {
+      width: 100%;
+      max-width: 1800px;
+      height: 65vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 35px rgba(0, 255, 65, 0.2);
+      overflow: auto;
+      position: relative;
+      cursor: grab;
+      margin-bottom: 20px;
+    }
+    .diagram-viewport:active {
+      cursor: grabbing;
+    }
+    .mermaid-wrapper {
+      transform-origin: 0 0;
+      transition: transform 0.15s ease-out;
+      padding: 30px;
+      min-width: max-content;
+      display: inline-block;
+    }
+
+    /* Table styles */
+    .table-container {
+      width: 100%;
+      max-width: 1800px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.15);
+      margin-bottom: 20px;
+    }
+    .table-title {
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 15px;
+      border-b: 1px solid rgba(0, 229, 255, 0.3);
+      padding-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: rgba(0, 255, 65, 0.15);
+      color: var(--primary);
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--primary);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.15);
+    }
+    tr:hover {
+      background: rgba(0, 255, 65, 0.05);
+    }
+    .badge-op {
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .op-sys { color: var(--primary); background: rgba(0, 255, 65, 0.15); border: 1px solid var(--primary); }
+    .op-sub { color: var(--accent); background: rgba(0, 229, 255, 0.15); border: 1px solid var(--accent); }
+    .op-inj { color: var(--warn); background: rgba(255, 183, 0, 0.15); border: 1px solid var(--warn); }
+    .op-tcc { color: var(--purple); background: rgba(168, 85, 247, 0.15); border: 1px solid var(--purple); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>⚡ Inferno C2 — Matrice des Opcodes du Protocole Binaire</h1>
+      <div class="subtitle">Spécification exhaustive des 24 Commandes &amp; Réponses (Fichier source : <code>common/include/Opcodes.hpp</code>)</div>
+    </div>
+    <div class="zoom-controls">
+      <button class="btn-zoom" id="zoom-in"><i class="icon-zoom-in"></i> Zoom +</button>
+      <button class="btn-zoom" id="zoom-out"><i class="icon-zoom-out"></i> Zoom -</button>
+      <button class="btn-zoom" id="zoom-reset"><i class="icon-rotate-ccw"></i> Réinitialiser</button>
+      <span class="zoom-level" id="zoom-value">100%</span>
+    </div>
+  </header>
+
+  <!-- Conteneur Interactif du Schéma Mermaid -->
+  <div class="diagram-viewport" id="viewport">
+    <div class="mermaid-wrapper" id="wrapper">
+      <div class="mermaid">
+flowchart TB
+  subgraph SYS["0x0000–0x0007 : System & Control"]
+    PING["0x0000 :: PING (Heartbeat / Keepalive)"]
+    PONG["0x0001 :: PONG (Piggybacked Keylogs / Status)"]
+    SYS_REQ["0x0002 :: SYS_REQ_INFO (System Telemetry Req)"]
+    SYS_RES["0x0003 :: SYS_RES_INFO (System Telemetry Res)"]
+    CMD_EXEC["0x0004 :: CMD_EXEC (Async Shell Command)"]
+    CMD_RES["0x0005 :: CMD_RES (Shell Chunk Response)"]
+    PROC_REQ["0x0006 :: PROC_LIST_REQ (Process Profiler Scan)"]
+    PROC_RES["0x0007 :: PROC_LIST_RES (Process Profiler Res)"]
+  end
+
+  subgraph SUB["0x0100–0x0109 : Subsystems & Intelligence"]
+    KL_START["0x0100 :: KEYLOG_START (Start Keylogger Tap)"]
+    KL_STOP["0x0101 :: KEYLOG_STOP (Stop Keylogger Tap)"]
+    KL_DUMP["0x0102 :: KEYLOG_DUMP (Flush Keystroke Buffer)"]
+    KL_DATA["0x0108 :: KEYLOG_DATA (Keystroke Buffer Stream)"]
+    STR_FILE["0x0103 :: STREAM_FILE (File Download Stream)"]
+    STR_CAM["0x0104 :: STREAM_CAMERA (Webcam Video Stream)"]
+    STR_DESK["0x0105 :: STREAM_DESKTOP (Desktop Screen Stream)"]
+    PROPAGATE["0x0106 :: PROPAGATE (Lateral Movement Command)"]
+    PROPAGATE_RES["0x0107 :: PROPAGATE_RES (Lateral Movement Res)"]
+    SCAN_RES["0x0109 :: SCAN_RESULT (Tier-2 Scanner Findings)"]
+  end
+
+  subgraph INJ["0x010A–0x010F : Injections, Capture & Entitlements"]
+    INJECT["0x010A :: INJECT (Target App Injection Req)"]
+    INJECT_RES["0x010B :: INJECT_RES (Injection Result Status)"]
+    SCR_REQ["0x010C :: SCREENSHOT_REQ (Single Frame Capture)"]
+    SCR_RES["0x010D :: SCREENSHOT_RES (JPEG Screenshot Stream)"]
+    TCC_GRANT["0x010E :: TCC_GRANT (macOS TCC.db Grant Req)"]
+    TCC_RES["0x010F :: TCC_GRANT_RES (TCC DB Modification Res)"]
+  end
+
+  SYS_REQ -->|Agent Telemetry| SYS_RES
+  CMD_EXEC -->|Popen Output| CMD_RES
+  PROC_REQ -->|Process List| PROC_RES
+  KL_START -->|Buffer Flush| KL_DATA
+  PROPAGATE -->|Subnet Sweep| PROPAGATE_RES
+  INJECT -->|DYLD/DLL Load| INJECT_RES
+  SCR_REQ -->|JPEG Compress| SCR_RES
+  TCC_GRANT -->|SQLite Direct Write| TCC_RES
+
+  style SYS fill:#041409,stroke:#00ff41,stroke-width:2px,color:#fff
+  style SUB fill:#02141c,stroke:#00e5ff,stroke-width:2px,color:#fff
+  style INJ fill:#1a1204,stroke:#ffb700,stroke-width:2px,color:#fff
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau Récapitulatif Exhaustif des Opcodes -->
+  <div class="table-container">
+    <div class="table-title">📑 Spécification Détaillée des 24 Opcodes Protocole C2</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Hex ID</th>
+          <th>Nom de l'Opcode</th>
+          <th>Direction du Flux</th>
+          <th>Catégorie</th>
+          <th>Description &amp; Structure du Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>0x0000</code></td><td><span class="badge-op op-sys">PING</span></td><td>Server ➔ Agent</td><td>System Control</td><td>Trame Heartbeat (30s) vérifiant la présence de l'agent.</td></tr>
+        <tr><td><code>0x0001</code></td><td><span class="badge-op op-sys">PONG</span></td><td>Agent ➔ Server</td><td>System Control</td><td>Réponse Heartbeat piggybackant les frappes clavier en attente.</td></tr>
+        <tr><td><code>0x0002</code></td><td><span class="badge-op op-sys">SYS_REQ_INFO</span></td><td>Server ➔ Agent</td><td>Telemetry</td><td>Demande d'informations système et matériel de l'hôte.</td></tr>
+        <tr><td><code>0x0003</code></td><td><span class="badge-op op-sys">SYS_RES_INFO</span></td><td>Agent ➔ Server</td><td>Telemetry</td><td>Payload d'informations (OS, Arch, CPU, RAM, Hostname, IP).</td></tr>
+        <tr><td><code>0x0004</code></td><td><span class="badge-op op-sys">CMD_EXEC</span></td><td>Server ➔ Agent</td><td>Shell Execution</td><td>Commande shell à exécuter de manière asynchrone (`popen`).</td></tr>
+        <tr><td><code>0x0005</code></td><td><span class="badge-op op-sys">CMD_RES</span></td><td>Agent ➔ Server</td><td>Shell Execution</td><td>Flux de sortie standard et d'erreur par paquets de 4096 octets.</td></tr>
+        <tr><td><code>0x0006</code></td><td><span class="badge-op op-sys">PROC_LIST_REQ</span></td><td>Server ➔ Agent</td><td>Profiler</td><td>Demande de snapshot des processus actifs (`libproc` / `WinAPI`).</td></tr>
+        <tr><td><code>0x0007</code></td><td><span class="badge-op op-sys">PROC_LIST_RES</span></td><td>Agent ➔ Server</td><td>Profiler</td><td>Liste sérialisée des PIDs, noms de processus et exécutables.</td></tr>
+        <tr><td><code>0x0100</code></td><td><span class="badge-op op-sub">KEYLOG_START</span></td><td>Server ➔ Agent</td><td>Keylogger</td><td>Démarrage de l'intercepteur de frappes (`CGEventTap` / `WH_KEYBOARD_LL`).</td></tr>
+        <tr><td><code>0x0101</code></td><td><span class="badge-op op-sub">KEYLOG_STOP</span></td><td>Server ➔ Agent</td><td>Keylogger</td><td>Arrêt et désactivation de l'intercepteur de frappes.</td></tr>
+        <tr><td><code>0x0102</code></td><td><span class="badge-op op-sub">KEYLOG_DUMP</span></td><td>Server ➔ Agent</td><td>Keylogger</td><td>Demande de vidange immédiate du tampon circulaire de frappes.</td></tr>
+        <tr><td><code>0x0103</code></td><td><span class="badge-op op-sub">STREAM_FILE</span></td><td>Agent ➔ Server</td><td>Data Exfil</td><td>Flux d'exfiltration de fichiers locaux découpé en trames binaire.</td></tr>
+        <tr><td><code>0x0104</code></td><td><span class="badge-op op-sub">STREAM_CAMERA</span></td><td>Agent ➔ Server</td><td>Media Stream</td><td>Flux vidéo continu de la webcam (`AVCaptureSession` / `MediaFoundation`).</td></tr>
+        <tr><td><code>0x0105</code></td><td><span class="badge-op op-sub">STREAM_DESKTOP</span></td><td>Agent ➔ Server</td><td>Media Stream</td><td>Flux vidéo continu de capture d'écran du bureau hôte.</td></tr>
+        <tr><td><code>0x0106</code></td><td><span class="badge-op op-sub">PROPAGATE</span></td><td>Server ➔ Agent</td><td>Lateral Movement</td><td>Ordre de propagation (Cmd 0: SCAN, 1: BRUTE, 2: DEPLOY sur `172.17.0.0/16`).</td></tr>
+        <tr><td><code>0x0107</code></td><td><span class="badge-op op-sub">PROPAGATE_RES</span></td><td>Agent ➔ Server</td><td>Lateral Movement</td><td>Résultat du scan, du brute-force SSH/SMB ou de l'upload SCP.</td></tr>
+        <tr><td><code>0x0108</code></td><td><span class="badge-op op-sub">KEYLOG_DATA</span></td><td>Agent ➔ Server</td><td>Keylogger</td><td>Tampon binaire de touches capturées transmises au C2.</td></tr>
+        <tr><td><code>0x0109</code></td><td><span class="badge-op op-sub">SCAN_RESULT</span></td><td>Agent ➔ Server</td><td>Intelligence</td><td>Rapport de détection des 16 applications cibles sous `/Applications`.</td></tr>
+        <tr><td><code>0x010A</code></td><td><span class="badge-op op-inj">INJECT</span></td><td>Server ➔ Agent</td><td>Injection</td><td>Ordre d'injection de la dylib `inferno_agent.dylib` / DLL en mémoire.</td></tr>
+        <tr><td><code>0x010B</code></td><td><span class="badge-op op-inj">INJECT_RES</span></td><td>Agent ➔ Server</td><td>Injection</td><td>Statut de confirmation du succès/échec de l'injection.</td></tr>
+        <tr><td><code>0x010C</code></td><td><span class="badge-op op-inj">SCREENSHOT_REQ</span></td><td>Server ➔ Agent</td><td>Capture Média</td><td>Requête d'image fixe du bureau hôte.</td></tr>
+        <tr><td><code>0x010D</code></td><td><span class="badge-op op-inj">SCREENSHOT_RES</span></td><td>Agent ➔ Server</td><td>Capture Média</td><td>Image du bureau encodée en JPEG (`CGDisplayCreateImage` / `GDI+`).</td></tr>
+        <tr><td><code>0x010E</code></td><td><span class="badge-op op-tcc">TCC_GRANT</span></td><td>Server ➔ Agent</td><td>macOS TCC</td><td>Ordre d'octroi de droits TCC dans `/Library/.../TCC.db`.</td></tr>
+        <tr><td><code>0x010F</code></td><td><span class="badge-op op-tcc">TCC_GRANT_RES</span></td><td>Agent ➔ Server</td><td>macOS TCC</td><td>Confirmation de réécriture de la base SQLite TCC.db.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      fontFamily: '"Share Tech Mono", monospace',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    // Pan & Zoom Implementation
+    const viewport = document.getElementById('viewport');
+    const wrapper = document.getElementById('wrapper');
+    let scale = 1;
+    let isPanning = false;
+    let startX = 0, startY = 0;
+    let scrollLeft = 0, scrollTop = 0;
+
+    function updateZoom(newScale) {
+      scale = Math.min(Math.max(0.4, newScale), 2.5);
+      wrapper.style.transform = `scale(${scale})`;
+      document.getElementById('zoom-value').textContent = Math.round(scale * 100) + '%';
+    }
+
+    document.getElementById('zoom-in').addEventListener('click', () => updateZoom(scale + 0.15));
+    document.getElementById('zoom-out').addEventListener('click', () => updateZoom(scale - 0.15));
+    document.getElementById('zoom-reset').addEventListener('click', () => updateZoom(1.0));
+
+    viewport.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        updateZoom(scale + delta);
+      }
+    });
+
+    viewport.addEventListener('mousedown', (e) => {
+      isPanning = true;
+      startX = e.pageX - viewport.offsetLeft;
+      startY = e.pageY - viewport.offsetTop;
+      scrollLeft = viewport.scrollLeft;
+      scrollTop = viewport.scrollTop;
+    });
+
+    viewport.addEventListener('mouseleave', () => isPanning = false);
+    viewport.addEventListener('mouseup', () => isPanning = false);
+
+    viewport.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      e.preventDefault();
+      const x = e.pageX - viewport.offsetLeft;
+      const y = e.pageY - viewport.offsetTop;
+      const walkX = (x - startX) * 1.5;
+      const walkY = (y - startY) * 1.5;
+      viewport.scrollLeft = scrollLeft - walkX;
+      viewport.scrollTop = scrollTop - walkY;
+    });
+  </script>
+</body>
+</html>

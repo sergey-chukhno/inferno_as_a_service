@@ -2353,6 +2353,159 @@ m_transport.sendPacket(Opcode::PROPAGATE_RES, payload);</code></pre>
 </div>
 </section>
 
+<!-- ═══════════ DIAPOSITIVE 16 : ROADMAP FORWARD & EXTENSIONS FUTURES ═══════════ -->
+<section data-background="#020403" class="slide-architecture">
+<div class="relative z-10 max-w-6xl mx-auto text-left font-mono space-y-4 max-h-[660px] overflow-y-auto custom-scrollbar pr-2">
+  
+  <!-- En-tête de Diapositive : Titre & Badge Roadmap -->
+  <div class="flex items-center justify-between border-b border-[rgba(0,255,65,0.35)] pb-2.5 gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[rgba(0,229,255,0.12)] border border-accent flex items-center justify-center text-accent shadow-[0_0_15px_rgba(0,229,255,0.3)] shrink-0">
+        <i data-lucide="compass" class="w-6 h-6 animate-pulse"></i>
+      </div>
+      <div>
+        <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+          Perspectives Futures &amp; Feuille de Route (2026+)
+        </h2>
+        <p class="text-xs md:text-sm font-mono text-[#a0cfa6]">Évolutions Offensives, Durcissement Furtif &amp; Extensions (Basé sur <span class="text-accent">ROADMAP_FORWARD.md §A-C</span>)</p>
+      </div>
+    </div>
+    <span class="font-mono text-xs text-accent/90 border border-[rgba(0,229,255,0.4)] px-3 py-1.5 rounded bg-[rgba(0,229,255,0.08)] hidden md:inline-block">
+      // ROADMAP :: PERSPECTIVES_2026
+    </span>
+  </div>
+
+  <!-- 1. TOUTE PREMIÈRE PLACE (TOP) : OBJECTIF CENTRAL DE LA ROADMAP (CARD GÉANTE) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,229,255,0.5)] bg-[rgba(2,14,20,0.95)] rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.25)]">
+    <h3 class="text-base md:text-lg font-bold text-accent mb-2 flex items-center gap-2 uppercase tracking-wider border-b border-[rgba(0,229,255,0.3)] pb-1.5">
+      <i data-lucide="target" class="w-5 h-5 text-accent animate-pulse"></i> Orientation Stratégique &amp; Audit 2026
+    </h3>
+    <p class="text-sm md:text-base text-[#c6f6cb] leading-relaxed font-sans font-medium">
+      Élever le framework Inferno C2 aux standards offensifs 2026 face aux EDRs Tier 1 (<code class="text-primary font-mono font-bold">CrowdStrike, SentinelOne</code>). Priorité stricte accordée à la **qualité et l'évasion mémoire réelles** sur la quantité : intégration de syscalls indirects, obfuscation de mémoire en veille (<code class="text-accent font-mono">Sleep Obfuscation Ekko/Foliage</code>), stabilisation du transport HTTP/2, capture média multiplateforme (macOS/Linux) et exécution en mémoire via chargeur BOF/COFF.
+    </p>
+  </div>
+
+  <!-- 2. DEUXIÈME PLACE : HERO SCHÉMA DU DÉPLOIEMENT EN 4 PHASES (CRAWL -> WALK -> RUN -> FLY) -->
+  <div class="glass-panel p-5 border-2 border-[rgba(0,255,65,0.5)] bg-[rgba(2,10,5,0.95)] rounded-2xl shadow-[0_0_35px_rgba(0,255,65,0.25)]">
+    <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+      <span><i data-lucide="layers" class="w-5 h-5 text-primary inline mr-1.5"></i> Plan de Déploiement en 4 Phases d'Ingénierie</span>
+      <span class="text-xs text-accent font-mono">SECTIONS B &amp; C :: ROLLOUT_PLAN</span>
+    </h3>
+    
+    <!-- Visual 4-Phase Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-center font-mono mt-3">
+      
+      <div class="p-3 rounded-xl bg-[rgba(0,255,65,0.1)] border border-[rgba(0,255,65,0.4)]">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-primary mx-auto mb-1"></i>
+        <div class="font-bold text-white text-xs mb-1">Phase 1 — Cœur C2</div>
+        <p class="text-[10.5px] text-[#b0e2b6] leading-tight">
+          Fixing HTTP/2 stream polling ➔ Indirect Syscalls ➔ Sleep Obfuscation (Ekko)
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(0,229,255,0.1)] border border-[rgba(0,229,255,0.4)]">
+        <i data-lucide="terminal" class="w-5 h-5 text-accent mx-auto mb-1"></i>
+        <div class="font-bold text-accent text-xs mb-1">Phase 2 — Opérationnel</div>
+        <p class="text-[10.5px] text-[#a0e2f5] leading-tight">
+          Chargeur BOF (COFF parser) ➔ Module Stomping ➔ Teamserver gRPC &amp; Audit Log
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(255,183,0,0.1)] border border-[rgba(255,183,0,0.4)]">
+        <i data-lucide="cpu" class="w-5 h-5 text-warn mx-auto mb-1"></i>
+        <div class="font-bold text-warn text-xs mb-1">Phase 3 — Avancé</div>
+        <p class="text-[10.5px] text-[#f5e6a0] leading-tight">
+          Propagation V2 (WMI/DCOM) ➔ Capture Caméra macOS (`AVCaptureSession`) / Linux (V4L2/Wayland)
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[rgba(168,85,247,0.1)] border border-[rgba(168,85,247,0.4)]">
+        <i data-lucide="lock" class="w-5 h-5 text-purple-400 mx-auto mb-1"></i>
+        <div class="font-bold text-purple-300 text-xs mb-1">Phase 4 — Finition</div>
+        <p class="text-[10.5px] text-purple-200 leading-tight">
+          Call-stack Spoofing (Draugr) ➔ Patching ETW/AMSI ➔ Transports DoH / WebSocket / QUIC
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. TROISIÈME PLACE : AXES TECHNIQUES MAJEURS (SECTION B) -->
+  <div class="max-w-5xl mx-auto w-full">
+    <div class="glass-panel p-4 border-2 border-[rgba(0,255,65,0.45)] bg-[rgba(4,14,8,0.95)] rounded-2xl shadow-[0_0_25px_rgba(0,255,65,0.2)]">
+      <h3 class="text-sm md:text-base font-bold text-primary mb-3 flex items-center justify-between uppercase border-b border-[rgba(0,255,65,0.3)] pb-2 tracking-wider">
+        <span><i data-lucide="wrench" class="w-5 h-5 text-primary inline mr-1.5"></i> Axes de Récupération Technique Structurés (§B.1, B.2, B.3)</span>
+        <span class="text-xs md:text-sm text-accent font-bold">PLAN D'ACTION DÉFINI ✓</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs md:text-sm text-white/95">
+        <div class="flex items-start gap-2 p-2 rounded bg-[rgba(0,255,65,0.06)] border border-[rgba(0,255,65,0.25)]">
+          <i data-lucide="shield" class="w-4 h-4 text-primary shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-primary font-bold">Évasion Windows &amp; Syscalls</span>
+            <p class="text-[11px] text-[#a0cfa6] mt-0.5">Appels indirects dans <code class="text-white">ntdll.dll</code> (bypass hooks EDR), masquage mémoire Module Stomping et chiffrement en veille Ekko/Foliage.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2 p-2 rounded bg-[rgba(0,229,255,0.06)] border border-[rgba(0,229,255,0.25)]">
+          <i data-lucide="wifi" class="w-4 h-4 text-accent shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-accent font-bold">Réseau &amp; Transport HTTP/2</span>
+            <p class="text-[11px] text-[#a0e2f5] mt-0.5">Résolution des erreurs <code class="text-white">SSL_ERROR_SSL</code> par polling agent, correction multi-IP `sendToH2Client` &amp; tunneling DNS/mTLS 1.3.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2 p-2 rounded bg-[rgba(255,183,0,0.06)] border border-[rgba(255,183,0,0.25)]">
+          <i data-lucide="camera" class="w-4 h-4 text-warn shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-warn font-bold">Captures Médias &amp; TCC</span>
+            <p class="text-[11px] text-[#f5e6a0] mt-0.5">Caméra macOS <code class="text-white">AVCaptureSession</code> dans dylib injectée (héritage TCC), écran Linux X11/Wayland (<code class="text-white">xdg-desktop-portal</code>) &amp; V4L2.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2 p-2 rounded bg-[rgba(168,85,247,0.06)] border border-[rgba(168,85,247,0.25)]">
+          <i data-lucide="database" class="w-4 h-4 text-purple-400 shrink-0 mt-0.5"></i>
+          <div>
+            <span class="text-purple-300 font-bold">Persistance &amp; Mouvement V2</span>
+            <p class="text-[11px] text-purple-200 mt-0.5">Persistance COM Hijack / Subscriptions WMI, mouvement latéral WMI/DCOM et collecte enrichie de presse-papier/fenêtres.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUATRIÈME PLACE : PRINCIPES DIRECTEURS 2026 (SECTION C) -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+    <div class="p-3 rounded-xl glass-panel border border-[rgba(0,255,65,0.35)] bg-[rgba(2,10,6,0.9)]">
+      <div class="text-primary font-bold mb-1 flex items-center gap-1.5 uppercase">
+        <i data-lucide="check-square" class="w-4 h-4"></i> Qualité vs Quantité
+      </div>
+      <p class="text-[#a0cfa6] leading-tight">
+        5 fonctionnalités furtives et éprouvées prévalent sur 50 options instables. Chaque phase est testée et validée avant livraison.
+      </p>
+    </div>
+
+    <div class="p-3 rounded-xl glass-panel border border-[rgba(0,229,255,0.35)] bg-[rgba(2,12,18,0.9)]">
+      <div class="text-accent font-bold mb-1 flex items-center gap-1.5 uppercase">
+        <i data-lucide="shield" class="w-4 h-4"></i> Modélisation EDR Tier-1
+      </div>
+      <p class="text-[#a0e2f5] leading-tight">
+        Priorisation des vecteurs d'évasion mémoire nécessaires pour surpasser les EDRs de dernière génération sous Windows/macOS/Linux.
+      </p>
+    </div>
+
+    <div class="p-3 rounded-xl glass-panel border border-[rgba(255,183,0,0.35)] bg-[rgba(12,10,4,0.9)]">
+      <div class="text-warn font-bold mb-1 flex items-center gap-1.5 uppercase">
+        <i data-lucide="cpu" class="w-4 h-4"></i> Validation Matérielle CET
+      </div>
+      <p class="text-[#f5e6a0] leading-tight">
+        Vérification obligatoire des techniques avancées (Call-stack spoofing, Sleep encryption) sur processeurs modernes équipés de CET.
+      </p>
+    </div>
+  </div>
+
+</div>
+</section>
+
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.3.1/dist/reveal.js"></script>
 <script type="module" src="presentation.js"></script>

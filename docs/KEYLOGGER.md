@@ -117,16 +117,16 @@ void KeyLogger::start() {
     CGEventMask eventMask = CGEventMaskBit(kCGEventKeyDown);
 
     m_event_tap = CGEventTapCreate(
-        kCGSessionEventTap,       // Session-level tap (needs Accessibility)
+        kCGSessionEventTap,       // Session-level tap
         kCGHeadInsertEventTap,
-        kCGEventTapOptionDefault,
+        kCGEventTapOptionListenOnly, // Passive observer — requires only Input Monitoring
         eventMask,
         eventCallback,            // Static callback → instance via refcon
         this
     );
 
     if (!m_event_tap) {
-        // Needs Accessibility permissions (System Settings → Privacy → Accessibility)
+        // Needs Input Monitoring permission (System Settings → Privacy → Input Monitoring)
         return;
     }
 
@@ -168,7 +168,7 @@ CGEventRef KeyLogger::eventCallback(CGEventTapProxy proxy, CGEventType type,
 }
 ```
 
-**Permission requirement**: `kCGSessionEventTap` requires Accessibility permissions. The injected target app (e.g., DBeaver) must be granted Accessibility access in System Settings → Privacy & Security → Accessibility.
+**Permission requirement**: `kCGSessionEventTap` requires **Input Monitoring** permissions (`kTCCServiceListenEvent`) on modern macOS — Accessibility alone is NOT sufficient for event taps. The injected target app (e.g., DBeaver) must be granted **Input Monitoring** in System Settings → Privacy & Security → Input Monitoring. Use `CGPreflightListenEventAccess()` to verify. The tap must be created with `kCGEventTapOptionListenOnly` (passive); `kCGEventTapOptionDefault` additionally requires Post access. See `scripts/regrant_tcc_accessibility.sh`.
 
 ### 4.2 Windows — WH_KEYBOARD_LL Hook
 

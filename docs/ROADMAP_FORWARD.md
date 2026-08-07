@@ -854,6 +854,19 @@ deployment chain, and zero pivoting infrastructure.
 8. **DNS-tunneling fallback (Medium, ~2 days)** — alternative tunnel for when SMB/SSH egress is blocked;
    pair with Phase 5 DNS tunnel work.
 
+**Carry-over from B.4.1 code review (do NOT lose — fold into B.4.3):**
+
+- `deploy()` re-runs `brute()` internally, then string-parses `user:pass` back out of
+  the brute output (`Propagator.cpp:127–147`). B.4.3 must accept/forward credentials
+  explicitly instead of re-guessing and re-parsing. SMB-only brute success currently
+  yields a misleading "no SSH credential found" failure.
+- Brittle credential parsing: a password containing a space mis-parses, and a missing
+  space (`find(' ') == npos`) silently clamps the substring. Replace with structured
+  credentials.
+- Raw shell-string embedding of `user`/`pass`/`c2_ip` (no quoting) — a `'` in any value
+  breaks the command. Fileless paths must pass payloads via stdin/base64, not string
+  interpolation.
+
 **Acceptance criteria (B.4 DoD):**
 
 | # | Criterion | Verification |

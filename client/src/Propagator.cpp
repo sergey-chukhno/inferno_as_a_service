@@ -2,6 +2,7 @@
 #include "../include/ShellExecutor.hpp"
 #include <sstream>
 #include <cstdlib>
+#include <vector>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #include <limits.h>

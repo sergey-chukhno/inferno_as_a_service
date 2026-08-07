@@ -56,9 +56,17 @@
 - **Wrapper self-deletes** after successful extraction + execution (combined with Phase 4C self-delete of the agent)
 
 ### 2B — Lateral Movement (SSH/SMB)
-- ARP scan + port scan on target subnet
-- Brute-force SSH (hardcoded creds) and SMB (dummy passwords)
-- On success: upload agent replica, execute remotely via `ssh`/`smbexec`
+
+> **Status — 2026 audit: remediated per Appendix B.4.** The current implementation
+> (`client/src/Propagator.cpp`) works as a lab prototype but fails 2026 standards:
+> shell-command discovery, demo-grade credential brute force, SCP+SSH file-based
+> deploy, a hardcoded `127.0.0.1` C2 IP that breaks the chain, and no pivoting.
+> The concrete, ordered fixes live in **Appendix §B.4** (L1–L6). Items below are
+> retained for reference.
+
+- ARP scan + port scan on target subnet — *superseded by native-API discovery (B.4.2)*
+- Brute-force SSH (hardcoded creds) and SMB (dummy passwords) — *superseded by credential dumping + PtH/PtT (B.4.5/6)*
+- On success: upload agent replica, execute remotely via `ssh`/`smbexec` — *superseded by fileless WMI/WinRM + SSH-pipe deploy (B.4.3)*
 - **Safety constraint**: Only target isolated subnet / Docker network
 
 ### 2C — Integration with Evasion
@@ -508,14 +516,17 @@ Server: [TCP :443] → [TLS 1.3] → [HTTP/2 frame parser] → [processPacketBuf
 
 | Item | Detail |
 |---|---|
-| **Screenshots fuel lateral movement** | Phase 4D captures VPN tokens, password manager sessions, SSH keys from the desktop — feeds directly into credential brute-force for Phase 7 propagation targets |
+| **Screenshots fuel lateral movement** | Phase 4D captures VPN tokens, password manager sessions, SSH keys from the desktop — feeds directly into **credential dumping + reuse** (B.4.5/6), not brute force |
 | **Propagate through injected processes** | Lateral movement originates from Discord/chrome.exe — network activity looks like the trusted app |
-| **WMI/WMIC remote execution** | Replace SSH/SMB with WMI — native Windows admin, blends into legitimate IT activity |
+| **WMI/WMIC remote execution** | Replace SSH/SMB with WMI — native Windows admin, blends into legitimate IT activity *(covered by B.4.3)* |
 | **DCOM lateral movement** | Use `MMC20.Application` or `ShellWindows` COM objects for fileless remote execution |
 | **Scheduled task persistence** | Replace Registry Run key with `schtasks` — harder to audit, runs as SYSTEM |
 | **PsExec-style with signed binary** | Use Microsoft-signed `PsExec.exe` or equivalent — Defender trusts Microsoft-signed children |
+| **Pass-the-Hash / Pass-the-Ticket** | Reuse captured NTLM hashes / Kerberos tickets instead of plaintext passwords — identity-based movement *(B.4.6)* |
+| **Credential dumping (LSASS / SAM / NTDS.dit)** | Extract hashes from memory/disk on the compromised host to feed PtH/PtT — no brute force *(B.4.5)* |
+| **SOCKS5 / Smux pivot** | Operator routes traffic through each compromised host into internal networks — the primary use of lateral movement *(B.4.7)* |
 
-**Dependency**: Requires Phase 4 injection + Phase 5 transport evasion.
+**Dependency**: Requires Phase 4 injection + Phase 5 transport evasion. Concrete remediation of the current propagation module is tracked in **Appendix §B.4**.
 
 ---
 
@@ -594,12 +605,13 @@ Phase 10 (AI & architecture)
 
 | # | Phase | Item | Effort | Impact |
 |---|-------|------|--------|--------|
-| 1 | **3** | Custom PE/Mach-O packer (Steps 1-4) | ~8.5 days | High — wrapper not signatureable by static AV |
-| 2 | **3.5** | Code signing | ~1 day | High — bypasses SmartScreen |
-| 3 | **5A** | HTTP/2 beaconing | Next | High — traffic blends with web traffic |
-| 4 | **6A** | Direct syscalls | ~3 days | Medium — bypasses EDR userland hooks |
-| 5 | **6B** | Polymorphic sleep | ~2 days | Medium — defeats memory scanners |
-| 6 | **5B** | mTLS 1.3 | ~2 days | Medium — prevents traffic inspection |
+| 1 | **2B** | Propagation: fix `127.0.0.1` C2 IP bug + native discovery (B.4.1–3) | ~2 hrs + 4 days | Critical — deployment chain currently broken |
+| 2 | **3** | Custom PE/Mach-O packer (Steps 1-4) | ~8.5 days | High — wrapper not signatureable by static AV |
+| 3 | **3.5** | Code signing | ~1 day | High — bypasses SmartScreen |
+| 4 | **5A** | HTTP/2 beaconing | Next | High — traffic blends with web traffic |
+| 5 | **6A** | Direct syscalls | ~3 days | Medium — bypasses EDR userland hooks |
+| 6 | **6B** | Polymorphic sleep | ~2 days | Medium — defeats memory scanners |
+| 7 | **5B** | mTLS 1.3 | ~2 days | Medium — prevents traffic inspection |
 
 ---
 
@@ -611,7 +623,7 @@ Phase 10 (AI & architecture)
 > and HTTP/2 transport — and (C) proposed additions drawn from 2026 offensive
 > security best practices. All items are grounded in the actual codebase and
 > documented limitations (see `DEV-LOG.md`, `docs/HTTP2_TRANSPORT.md`,
-> `docs/TESTING.md`). Nothing here is fabricated.
+> `docs/TESTING.md`). Nothing here is fabricated
 
 ---
 
@@ -648,6 +660,12 @@ the source of the gap where relevant.
 | P4D | macOS camera (`AVCaptureSession`) | ❌ Deferred | ROADMAP Phase 4D |
 | P4D | Linux screenshot (X11/Wayland) | ❌ Not started | ROADMAP Phase 4D |
 | P4D | Linux camera (V4L2) | ❌ Not started | ROADMAP Phase 4D |
+| P2B | Propagation: C2 IP hardcoded to `127.0.0.1` | ❌ **Critical — breaks deploy** | Propagator.cpp:162 |
+| P2B | Discovery via shell commands (`arp-scan`/`nmap`/`ping`/`nc`) | ❌ Unfixed — EDR-screaming | Propagator.cpp:29–46 |
+| P2B | Hardcoded 6-pair credential brute force | ❌ Unfixed — demo-grade, no real-network success | Propagator.cpp:57–64 |
+| P2B | SCP + SSH file-based deployment | ❌ Unfixed — fileless LOTL required | Propagator.cpp:149–167 |
+| P2B | No credential reuse (Pass-the-Hash / Pass-the-Ticket / tokens) | ❌ Not started | ROADMAP Phase 7 |
+| P2B | No SOCKS5 / pivot-tunnel infrastructure | ❌ Not started | ROADMAP Phase 7 |
 
 ### Audit corrections (from the 2026 review)
 
@@ -784,6 +802,75 @@ detection surface is:
 
 ---
 
+### B.4 — Lateral Movement / Propagation
+
+**Current state:** three-phase SCAN → BRUTE → DEPLOY in `client/src/Propagator.cpp`,
+dispatched via `PROPAGATE` (0x0106) from `Agent::handlePropagation`
+(`client/src/Agent.cpp:467`). SSH + SMB, hardcoded Docker-subnet safety default.
+2026 review verdict: **architecture is correct; execution is undetectable-proof
+against nothing** — loud shell-command discovery, demo-grade credential brute force,
+file-on-disk SCP+SSH deployment, a hardcoded `127.0.0.1` C2 IP that breaks the
+deployment chain, and zero pivoting infrastructure.
+
+| Gap | Fix | Why |
+|---|---|---|
+| `server_ip = "127.0.0.1"` in `deploy()` | Pass the agent's real C2 address (`m_server_ip`) into `execute()`, thread it through to the `nohup` command | Deployed agents currently connect to **themselves** — the whole chain silently fails |
+| Shell-command discovery (`arp-scan`, `nmap`, `ping`, `nc`) | Native APIs: Windows `GetIpNetTable2`/`GetTcpTable2`; macOS/Linux `getifaddrs` + `SIOCGARP` ioctl | EDRs monitor process creation + command lines at high fidelity; spawning `arp-scan`/`nmap` is an instant alert |
+| 6 hardcoded credential pairs | Credential dumping + reuse (LSASS/SAM/NTDS.dit) and Pass-the-Hash / Pass-the-Ticket | Brute force never succeeds on a real network; 90% of 2026 incidents are identity-based reuse |
+| SCP + SSH `chmod`/`nohup` deploy | Fileless LOTL: WMI `Win32_Process::Create` / WinRM (Windows), SSH `exec` piped to `bash -s` (Linux) | SCP+SSH is a signatured shell-process + disk-write sequence detected instantly |
+| Hardcoded subnet | `PROPAGATE` carries operator-specified subnet + target | Operator flexibility; matches C2 patterns |
+| No pivot capability | SOCKS5 pivot / Smux-multiplexed tunnel through each compromised host | Pivoting is the primary *use* of lateral movement — reach internal networks |
+| No Pass-the-Hash/Ticket | Reuse captured NTLM hashes / Kerberos tickets (`NtCreateFile`/`NtWriteFile` to `ADMIN$`, `sekurlsa`-style parsing) | Domain lateral movement without knowing plaintext passwords |
+
+**Ordered implementation plan:**
+
+1. **Fix the `127.0.0.1` bug (Critical, ~1 hr)** — `client/src/Agent.cpp`, `client/src/Propagator.cpp`.
+   Change `m_propagator.execute(cmd, target)` → `m_propagator.execute(cmd, target, m_server_ip, m_server_port)`;
+   use those values in the remote `nohup ... <c2_ip> <c2_port>` command. Acceptance: a deployed agent
+   in the Docker lab registers with the **server**, not itself.
+2. **Native-API discovery (Critical, ~2 days)** — new `client/src/Discovery.cpp` (`Discovery.hpp`).
+   Replace `arp-scan`/`nmap`/`ping`/`nc` shell calls with `GetIpNetTable2` + `GetTcpTable2` (Windows)
+   and `getifaddrs` + `SIOCGARP` ARP-neighbor walks + direct `connect()` port probes (macOS/Linux).
+   Keep the 30s `runProcess` timeout pattern only as a final fallback. Acceptance: discovery completes
+   with **zero** child processes spawned.
+3. **Fileless LOTL deployment (Critical, ~2 days)** — `client/src/Propagator.cpp`.
+   Windows: WMI `IWbemServices::ExecMethod(Win32_Process::Create)` / WinRM, payload base64
+   PowerShell-in-memory. Linux: single SSH `exec` channel piping base64 payload to `bash -s` — no `scp`,
+   no `/tmp` file. Acceptance: no new file appears on the target during deploy.
+4. **Configurable subnet (High, ~1 day)** — extend `PROPAGATE` payload with `[cmd][subnet_len][subnet][target]`;
+   server `PropagationPanel` gains a subnet field; `Propagator` validates against the Docker-bridge allowlist
+   (`172.17.0.0/16`, configurable via `rules.md`/env). Acceptance: operator can scope SCAN to a /24.
+5. **Credential dumping + reuse (High, ~3 days)** — new `client/src/CredentialHarvester.cpp`.
+   Windows: `MiniDumpWriteDump` on `lsass.exe` + offline hash extraction (or `sekurlsa`-style in-memory
+   parsing); store extracted NTLM hashes for PtH. Acceptance: captured hash reuses an existing session
+   without plaintext.
+6. **Pass-the-Hash / Pass-the-Ticket (High, ~2 days)** — `client/src/Propagator.cpp`, `CredentialHarvester.cpp`.
+   PtH via `NtCreateFile`+`NtWriteFile` to `ADMIN$` (or Impacket-style SMB), PtT via Kerberos ticket
+   reuse (Rubeus-style). Priority: PtH over PtT (simpler, no domain clock skew dependency).
+7. **SOCKS5 pivot infrastructure (High, ~3 days)** — new `client/src/PivotServer.cpp`.
+   Smux-multiplexed SOCKS5 listener on each compromised host; agent upstreams pivot traffic over the
+   existing encrypted C2 channel; server-side `PivotPanel` routes internal hosts. Acceptance: operator
+   browses a target-internal IP from the server through the pivot in a lab.
+8. **DNS-tunneling fallback (Medium, ~2 days)** — alternative tunnel for when SMB/SSH egress is blocked;
+   pair with Phase 5 DNS tunnel work.
+
+**Acceptance criteria (B.4 DoD):**
+
+| # | Criterion | Verification |
+|---|-----------|--------------|
+| **L1** | Deployed agent phones home to the real C2 IP, not `127.0.0.1` | Lab deploy → server UI shows new registration |
+| **L2** | Discovery spawns zero child processes | `dtrace`/ProcMon: no `arp-scan`/`nmap`/`nc` exec events |
+| **L3** | Deploy leaves no new file on target | Linux: no `/tmp` artifact; Windows: no dropped `.exe`/`.dll` |
+| **L4** | Credential reuse authenticates with an NTLM hash (no plaintext) | PtH into lab SMB share succeeds |
+| **L5** | Pivot routes operator traffic through compromised host | `curl` to an internal-only IP via pivot succeeds in lab |
+| **L6** | Subnet is operator-configurable per SCAN/BRUTE/DEPLOY | Panel subnet field changes scan scope |
+
+**Safety constraints carried forward:** default scope stays the Docker bridge `172.17.0.0/16`;
+deployment remains operator-initiated via the UI; credential harvesting is limited to lab/Docker targets
+(`rules.md` ethical-testing boundary).
+
+---
+
 ## Section C — 2026 Best-Practice Additions (Proposed / Pending Review)
 
 The following capabilities are **proposed additions**, not yet committed. They are
@@ -791,12 +878,19 @@ grouped by the 2026 evaluation priority and mapped to a 4-phase rollout.
 
 ### Priority table
 
+> **Committed vs. proposed:** rows marked *(B.4)* are no longer proposed — they are
+> committed work in **Appendix §B.4** (with acceptance criteria L1–L6). The rest
+> remain pending review.
+
 | Priority | Technique | Rationale |
 |---|---|---|
 | **Critical** | Sleep obfuscation | Memory scanning is the primary EDR detection vector — table stakes in 2026 |
 | **Critical** | Indirect syscalls | Direct syscalls are increasingly detected; indirect is the modern standard |
+| **Critical** | Native-API discovery + fileless LOTL execution *(B.4.2/3)* | Shell commands and file drops are instant EDR alerts — blocks the whole deploy chain |
 | **High** | ETW / AMSI patching | Primary Windows telemetry sources; patching is essential for stealth |
 | **High** | Call-stack spoofing | SilentMoonwalk / Draugr are now standard; CET caveat applies |
+| **High** | Credential dumping + Pass-the-Hash/Ticket *(B.4.5/6)* | Identity-based movement; brute force is ineffective on real networks |
+| **High** | SOCKS5 / Smux pivot *(B.4.7)* | Pivoting is the primary *use* of lateral movement — reach internal networks |
 | **Medium** | SMB / named-pipe peer C2 | Lifeline under strict egress filtering |
 | **Medium** | DoH + WebSocket + QUIC transports | Blend with legitimate traffic; bypass simple filters |
 | **Medium** | Module stomping | Stealthier alternative to reflective injection |
@@ -813,7 +907,7 @@ grouped by the 2026 evaluation priority and mapped to a 4-phase rollout.
 |---|---|---|
 | **Phase 1 — Core C2 & Evasion** | Minimal viable 2026 C2 | Finish HTTP/2 transport (Section B.3), indirect syscalls, sleep obfuscation |
 | **Phase 2 — Operational** | Production tooling | BOF loader (reference: `coff_parser`), module stomping, teamserver / data pipeline |
-| **Phase 3 — Advanced** | Full platform | Lateral movement (P7), persistence hardening (P8), macOS/Linux camera + screenshots |
+| **Phase 3 — Advanced** | Full platform | Lateral movement (**Appendix B.4**: native discovery, credential dumping + PtH/PtT, fileless LOTL deploy, SOCKS5 pivot), persistence hardening (P8), macOS/Linux camera + screenshots |
 | **Phase 4 — Polish** | Hardening | Call-stack spoofing, ETW/AMSI patching, DoH/WebSocket/QUIC transports |
 
 ### Principles (adopted from the 2026 review)

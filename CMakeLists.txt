@@ -362,6 +362,7 @@ add_executable(inferno_tests
     tests/database_test.cpp
     tests/analysis_test.cpp
     tests/process_profiler_test.cpp
+    tests/propagator_test.cpp
     tests/scanner_test.cpp
     server/src/network/server.cpp
     server/src/database/Inferno_Database.cpp

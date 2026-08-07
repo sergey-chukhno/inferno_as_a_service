@@ -472,7 +472,7 @@ void Agent::handlePropagation(Packet&& packet) {
     std::string target(raw.begin() + 1, raw.end());
 
     Propagator::Command cmd = static_cast<Propagator::Command>(cmd_byte);
-    Propagator::Result result = m_propagator.execute(cmd, target);
+    Propagator::Result result = m_propagator.execute(cmd, target, m_server_ip, m_server_port);
 
     // Build result payload: 1 byte success + output string
     std::vector<uint8_t> payload;

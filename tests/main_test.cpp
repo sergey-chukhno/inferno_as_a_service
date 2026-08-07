@@ -118,6 +118,12 @@ extern void test_analysis_chronological_keylogs();
 // Circle 7 Process Profiler Tests
 extern void test_process_profiler_snapshot();
 
+// B.4.1 — Propagator tests
+extern void test_build_deploy_command_embeds_c2_ip();
+extern void test_build_deploy_command_embeds_c2_port();
+extern void test_build_deploy_command_rejects_loopback_leak();
+extern void test_execute_unknown_command();
+
 // Circle 8 (Phase 0) Linux evdev keylogger test
 #ifdef __linux__
 extern void test_keylogger_linux_backend_compiles();
@@ -193,6 +199,12 @@ int main(int argc, char* argv[]) {
 
     // Circle 7 Process Profiler Tests
     test_process_profiler_snapshot();
+
+    // B.4.1 — Propagator tests
+    test_build_deploy_command_embeds_c2_ip();
+    test_build_deploy_command_embeds_c2_port();
+    test_build_deploy_command_rejects_loopback_leak();
+    test_execute_unknown_command();
 
 #ifdef __linux__
     test_keylogger_linux_backend_compiles();
